@@ -7,7 +7,7 @@ import {
   Search, FilePlus, Save, RotateCcw, AlertCircle,
   CheckCircle2, Trash2, X, AlertTriangle, RefreshCw,
   FileText, ExternalLink, ClipboardList, Mail, Printer, FolderOpen,
-  Plus, LayoutDashboard, Clock, Users, TrendingUp, Edit3, Loader2
+  Plus, LayoutDashboard, Clock, Users, TrendingUp, Edit3, Loader2, Copy
 } from 'lucide-react';
 
 import RecouvrementModal from '@/app/components/RecouvrementModal';
@@ -451,7 +451,27 @@ function HomePageInternal() {
     }
     if (base.endsWith('/')) base = base.slice(0, -1);
     finalPdfUrl = `${base}/${formData.num_facture_caution}.pdf`;
+    // Encoder les espaces et accents (sauf si le chemin est déjà encodé)
+    if (!finalPdfUrl.includes('%')) finalPdfUrl = encodeURI(finalPdfUrl);
   }
+
+  // Même fichier, en notation Windows : c'est ce que l'on colle dans l'explorateur
+  let windowsPdfPath = '';
+  if (formData.num_facture_caution && scanFolderPath) {
+    let base = scanFolderPath.replace(/^file:\/+/i, '').replace(/\//g, '\\');
+    if (base.endsWith('\\')) base = base.slice(0, -1);
+    windowsPdfPath = `${base}\\${formData.num_facture_caution}.pdf`;
+  }
+
+  const copierChemin = async () => {
+    if (!windowsPdfPath) return;
+    try {
+      await navigator.clipboard.writeText(windowsPdfPath);
+      showNotif('success', "Chemin copié. Collez-le dans la barre d'adresse de l'explorateur Windows, puis Entrée.");
+    } catch {
+      showNotif('error', 'Copie impossible. Sélectionnez le chemin affiché sous le titre du dossier.');
+    }
+  };
 
   const showNotif = (type: 'success' | 'error', message: string) => {
     setNotification({ type, message });
@@ -714,6 +734,14 @@ function HomePageInternal() {
                         <div>
                             <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800 }}>Dossier : {formData.num_facture_caution}</h2>
                             <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.85rem' }}>Modification du dossier existant</p>
+                            {windowsPdfPath && (
+                                <p style={{
+                                    margin: '0.25rem 0 0 0', color: '#64748b', fontSize: '0.72rem',
+                                    fontFamily: 'Consolas, monospace', userSelect: 'all', wordBreak: 'break-all'
+                                }}>
+                                    Scan attendu : {windowsPdfPath}
+                                </p>
+                            )}
                         </div>
                     </div>
                     
@@ -737,7 +765,23 @@ function HomePageInternal() {
                             <span>Ouvrir</span>
                         </a>
 
-
+                        {/* Option 2: Copie du chemin Windows — fonctionne sans extension */}
+                        <button
+                            type="button"
+                            onClick={copierChemin}
+                            title={windowsPdfPath || 'Aucun dossier de scan configuré'}
+                            style={{
+                                display: 'flex', alignItems: 'center', gap: '0.4rem',
+                                background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1',
+                                padding: '0.6rem 0.8rem', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 700,
+                                cursor: 'pointer', transition: 'all 0.2s',
+                                opacity: windowsPdfPath ? 1 : 0.5,
+                                pointerEvents: windowsPdfPath ? 'auto' : 'none'
+                            }}
+                        >
+                            <Copy size={16} />
+                            <span>Copier le chemin</span>
+                        </button>
                     </div>
 
                     <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
