@@ -124,11 +124,37 @@ export default function ChequesPage() {
             const data = new Uint8Array(e.target!.result as ArrayBuffer);
             const wb = XLSX.read(data, { type: 'array', cellDates: true });
             const ws = wb.Sheets[wb.SheetNames[0]];
-            const json: Record<string, unknown>[] = XLSX.utils.sheet_to_json(ws, { defval: '' });
 
-            // Normalisation des clés (insensible à la casse et aux espaces)
+            // Détecter dynamiquement la ligne des vrais en-têtes.
+            // Certains fichiers (ex: TRANS CHQ CAUTION) ont un titre fusionné sur les 1-2 premières
+            // lignes, et les vraies colonnes commencent à la ligne 3 (index 2).
+            // Critère : la ligne d'en-têtes doit avoir AU MOINS 2 cellules qui correspondent
+            // EXACTEMENT à un mot-clé connu (après normalisation), évitant de confondre le titre.
+            const HEADER_KEYWORDS = ['cheque', 'ncheque', 'numcheque', 'banque', 'facture', 'montant', 'beneficiaire', 'mandataire'];
+            const normKey = (s: string) =>
+                s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+            const rawRows: unknown[][] = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            let headerRowIndex = 0; // par défaut : ligne 1
+            for (let i = 0; i < Math.min(rawRows.length, 10); i++) {
+                const rowStr = (rawRows[i] as unknown[]).map(c => normKey(String(c)));
+                const matchCount = rowStr.filter(cell =>
+                    HEADER_KEYWORDS.some(kw => cell === kw || cell.endsWith(kw))
+                ).length;
+                if (matchCount >= 2) { headerRowIndex = i; break; }
+            }
+
+            // Relire les données à partir de la ligne d'en-têtes détectée
+            const json: Record<string, unknown>[] = XLSX.utils.sheet_to_json(ws, {
+                defval: '',
+                range: headerRowIndex,   // commence à la ligne des vrais en-têtes
+            });
+
+            // Normalisation des clés : minuscules + suppression de tout caractère non-alphanumérique
+            // (espaces, tirets, points, °, etc.) — ex: "N°CHEQUE" → "ncheque", "BÉNÉFICIAIRE" → "bnficiaire"
             const normalize = (key: string) =>
-                key.toLowerCase().replace(/[\s_\-\.]/g, '');
+                key.toLowerCase()
+                   .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // supprime accents
+                   .replace(/[^a-z0-9]/g, '');                       // garde lettres/chiffres
 
             const mapped: ChequeRow[] = json.map(r => {
                 const flat: Record<string, unknown> = {};
@@ -143,16 +169,21 @@ export default function ChequesPage() {
 
                 return {
                     date_liste_recu: dateListeRecu || '',
-                    num_facture_caution: String(flat['numfacture'] ?? flat['numfacturecaution'] ?? flat['facture'] ?? '').trim(),
-                    num_cheque: String(flat['numcheque'] ?? flat['cheque'] ?? '').trim(),
-                    montant: flat['montant'] != null ? parseFloat(String(flat['montant'])) || null : null,
+                    // "FACTURE" | "N°FACTURE" | "NUMFACTURE" | "NUM_FACTURE_CAUTION"
+                    num_facture_caution: String(flat['facture'] ?? flat['numfacture'] ?? flat['nfacture'] ?? flat['numfacturecaution'] ?? '').trim(),
+                    // "N°CHEQUE" → ncheque | "NUMCHEQUE" | "CHEQUE"
+                    num_cheque: String(flat['ncheque'] ?? flat['numcheque'] ?? flat['cheque'] ?? flat['nocheque'] ?? '').trim(),
+                    montant: flat['montant'] != null && flat['montant'] !== '' ? parseFloat(String(flat['montant'])) || null : null,
                     banque: String(flat['banque'] ?? '').trim(),
                     date_cheque: dateVal('datecheque') || dateListeRecu || '',
                     date_rex: String(flat['mandataire'] ?? flat['nommandataire'] ?? flat['daterex'] ?? '').trim(),
-                    beneficiaire: String(flat['beneficiaire'] ?? flat['bénéficiaire'] ?? '').trim(),
+                    beneficiaire: String(flat['beneficiaire'] ?? flat['bnficiaire'] ?? '').trim(),
                     commentaire: String(flat['commentaire'] ?? flat['observation'] ?? '').trim(),
                 };
-            });
+            // Supprimer les lignes entièrement vides (ex: ligne d'en-têtes traitée comme donnée)
+            }).filter(r =>
+                r.num_facture_caution || r.num_cheque || r.montant
+            );
 
             setRows(mapped);
         };
