@@ -439,6 +439,8 @@ function HomePageInternal() {
   }, [formData.date_cheque, formData.date_cloture, formData.date_retour_compta]);
 
   const isExisting = searchResult?.found === true;
+  /** Aucun dossier ouvert : la recherche occupe le centre de la page. */
+  const estAccueil = !isExisting;
 
   // Calcul du chemin PDF scanné pour affichage dans le rendu
   let finalPdfUrl = '';
@@ -617,24 +619,38 @@ function HomePageInternal() {
 
       <main style={{ flex: 1, padding: '0 var(--space-8) var(--space-8)' }}>
 
-        {/* Barre de recherche (toujours visible au sommet) */}
-        <div style={{
+        {/* Sans dossier ouvert : recherche centrée en pleine page. Dossier ouvert : barre collée au sommet. */}
+        <div style={estAccueil ? {
+          minHeight: '100vh',
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+          gap: 'var(--space-6)', padding: 'var(--space-8) 0',
+        } : {
           position: 'sticky', top: 0, zIndex: 100,
           background: 'var(--surface-page)',
           padding: 'var(--space-4) 0 var(--space-3)',
           display: 'flex', flexDirection: 'column', gap: 'var(--space-3)',
         }}>
-          <section className="card" style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: 'var(--space-3) var(--space-4)' }}>
-            <form onSubmit={(e) => { e.preventDefault(); doSearch(); }} style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }} role="search">
-              <div style={{ flex: 1, position: 'relative', maxWidth: '420px' }}>
+          {estAccueil && (
+            <header style={{ maxWidth: '560px', textAlign: 'center' }}>
+              <h1 style={{ fontSize: 'var(--fs-xl)', color: 'var(--brand-700)', marginBottom: 'var(--space-2)' }}>Rechercher ou créer un dossier</h1>
+              <p style={{ fontSize: 'var(--fs-base)', color: 'var(--text-muted)' }}>
+                Saisissez le numéro de facture de caution. Si le dossier existe, sa fiche s&apos;ouvre ;
+                sinon{canWrite ? ' un formulaire de création vous est proposé' : ' vous en serez informé'}.
+              </p>
+            </header>
+          )}
+          <section className="card" style={{ maxWidth: estAccueil ? '640px' : '1200px', width: '100%', margin: '0 auto', padding: 'var(--space-3) var(--space-4)' }}>
+            <form onSubmit={(e) => { e.preventDefault(); doSearch(); }} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center' }} role="search">
+              <div style={{ flex: 1, position: 'relative', minWidth: '200px', maxWidth: estAccueil ? 'none' : '420px' }}>
                 <Search size={16} aria-hidden="true" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="text"
                   aria-label="Numéro de facture"
-                  placeholder="N° de facture (ex : FI01202158)"
+                  placeholder="Ex. : FI01202158"
                   value={numFacture}
                   onChange={e => setNumFacture(e.target.value.toUpperCase())}
                   style={{ paddingLeft: '2.25rem', fontSize: 'var(--fs-md)', fontWeight: 600, fontFamily: 'var(--font-mono)' }}
+                  autoFocus={estAccueil}
                   required
                 />
               </div>
@@ -724,18 +740,6 @@ function HomePageInternal() {
           )}
         </div>
 
-        {!searchResult && !loading && (
-          <section style={{ maxWidth: '560px', margin: 'var(--space-8) auto 0', textAlign: 'center', color: 'var(--text-muted)' }}>
-            <div aria-hidden="true" style={{ display: 'inline-flex', padding: 'var(--space-4)', borderRadius: '50%', background: 'var(--accent-bg)', color: 'var(--accent)', marginBottom: 'var(--space-4)' }}>
-              <FileText size={28} />
-            </div>
-            <h1 style={{ fontSize: 'var(--fs-lg)', marginBottom: 'var(--space-2)' }}>Rechercher ou créer un dossier</h1>
-            <p style={{ fontSize: 'var(--fs-base)' }}>
-              Saisissez le numéro de facture de caution. Si le dossier existe, sa fiche s&apos;ouvre ;
-              sinon{canWrite ? ' un formulaire de création vous est proposé' : ' vous en serez informé'}.
-            </p>
-          </section>
-        )}
 
         {isExisting && (
           <>
