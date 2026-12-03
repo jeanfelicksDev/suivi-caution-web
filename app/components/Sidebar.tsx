@@ -1,11 +1,38 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, LayoutDashboard, Database, LogOut, FileText, CreditCard, ShieldCheck, Eye } from 'lucide-react';
+import { Search, LayoutDashboard, Database, LogOut, CreditCard, ShieldCheck, Eye, Users, Clock } from 'lucide-react';
 import { useAuth } from './AuthProvider';
-import AttenteTiroir from './AttenteTiroir';
+import { totalCompteurs, useCompteursAttente } from '@/app/lib/attente-counts';
+
+const ICON_SIZE = 18;
+
+/** Entrée « Dossiers en attente » : le total reste visible sans ouvrir la page. */
+function LienAttente({ estActif }: { estActif: boolean }) {
+    const total = totalCompteurs(useCompteursAttente());
+    return (
+        <Link
+            href="/attente"
+            className={`nav-item ${estActif ? 'active' : ''}`}
+            aria-current={estActif ? 'page' : undefined}
+        >
+            <span aria-hidden="true" style={{ display: 'flex' }}><Clock size={ICON_SIZE} /></span>
+            <span style={{ flex: 1 }}>Dossiers en attente</span>
+            {total !== null && total > 0 && (
+                <span className="nav-count tabular" aria-label={`${total} dossier(s) en attente`}>{total}</span>
+            )}
+        </Link>
+    );
+}
+
+function getInitials(name: string): string {
+    const parts = name.trim().split(/[\s._-]+/).filter(Boolean);
+    const initials = parts.slice(0, 2).map(p => p[0]).join('');
+    return initials || '?';
+}
 
 const Sidebar = () => {
     const pathname = usePathname();
@@ -26,61 +53,79 @@ const Sidebar = () => {
     const canReadConsultation = isAdmin || perms.includes('CONSULTATION_CLIENT') || perms.length === 0;
 
     const menuItems = [
-        { name: 'Tableau de Bord', icon: <LayoutDashboard size={20} />, path: '/dashboard', show: canReadDashboard },
-        { name: 'Nouveau Dossier & Rech.', icon: <Search size={20} />, path: '/', show: canReadDossier },
-        { name: 'Consultation Client', icon: <Eye size={20} />, path: '/consultation', show: canReadConsultation },
-        { name: 'Historique', icon: <Database size={20} />, path: '/historique', show: canReadHistorique },
-        { name: 'Partenaires', icon: <ShieldCheck size={20} />, path: '/partenaires', show: canReadPartenaires },
-        { name: 'Chèques Émis', icon: <CreditCard size={20} />, path: '/cheques', show: canReadCheques },
+        { name: 'Tableau de bord', icon: <LayoutDashboard size={ICON_SIZE} />, path: '/dashboard', show: canReadDashboard },
+        { name: 'Dossier (saisie et recherche)', icon: <Search size={ICON_SIZE} />, path: '/', show: canReadDossier },
+        { name: 'Historique', icon: <Database size={ICON_SIZE} />, path: '/historique', show: canReadHistorique },
+        { name: 'Chèques émis', icon: <CreditCard size={ICON_SIZE} />, path: '/cheques', show: canReadCheques },
+        { name: 'Partenaires', icon: <Users size={ICON_SIZE} />, path: '/partenaires', show: canReadPartenaires },
+        { name: 'Consultation client', icon: <Eye size={ICON_SIZE} />, path: '/consultation', show: canReadConsultation },
     ];
 
-
     return (
-        <aside className="sidebar">
-            <div className="sidebar-logo" style={{ fontSize: '1.4rem', lineHeight: '1.2', padding: '0.5rem 0.25rem 2rem 0.25rem', textAlign: 'left' }}>
-                Suivi-Caution-DSM 2.0
-                <div style={{ fontSize: '0.8rem', color: 'yellow', fontWeight: 600, marginTop: '0.5rem' }}>
-                    {user.username} <span style={{ opacity: 0.7 }}>({user.role})</span>
+        <aside className="sidebar" aria-label="Navigation principale">
+            <div className="sidebar-brand">
+                <div className="sidebar-brand-mark">
+                    <Image src="/logo-agl.png" alt="AGL" width={32} height={20} style={{ objectFit: 'contain' }} priority />
+                </div>
+                <div>
+                    <div className="sidebar-brand-name">Suivi Caution</div>
+                    <div className="sidebar-brand-sub">DSM · v2.0</div>
                 </div>
             </div>
 
             <nav style={{ flex: 1 }}>
-                {menuItems.filter(i => i.show).map((item) => (
-                    <Link
-                        key={item.path}
-                        href={item.path}
-                        className={`nav-item ${pathname === item.path ? 'active' : ''}`}
-                    >
-                        {item.icon}
-                        <span>{item.name}</span>
-                    </Link>
-                ))}
+                <div className="sidebar-section-label">Activité</div>
+                {menuItems.filter(i => i.show).map((item) => {
+                    const isActive = pathname === item.path;
+                    return (
+                        <Link
+                            key={item.path}
+                            href={item.path}
+                            className={`nav-item ${isActive ? 'active' : ''}`}
+                            aria-current={isActive ? 'page' : undefined}
+                        >
+                            <span aria-hidden="true" style={{ display: 'flex' }}>{item.icon}</span>
+                            <span>{item.name}</span>
+                        </Link>
+                    );
+                })}
 
-                {/* Tiroir En Attente */}
                 {canReadAttente && (
-                    <div style={{ marginTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '0.5rem' }}>
-                        <AttenteTiroir />
-                    </div>
+                    <>
+                        <div className="sidebar-section-label">Suivi</div>
+                        <LienAttente estActif={pathname === '/attente'} />
+                    </>
+                )}
+
+                {isAdmin && (
+                    <>
+                        <div className="sidebar-section-label">Administration</div>
+                        <Link
+                            href="/utilisateurs"
+                            className={`nav-item ${pathname === '/utilisateurs' ? 'active' : ''}`}
+                            aria-current={pathname === '/utilisateurs' ? 'page' : undefined}
+                        >
+                            <span aria-hidden="true" style={{ display: 'flex' }}><ShieldCheck size={ICON_SIZE} /></span>
+                            <span>Droits d&apos;accès</span>
+                        </Link>
+                    </>
                 )}
             </nav>
 
-            <div style={{ borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem' }}>
-                {isAdmin && (
-                    <Link 
-                        href="/utilisateurs" 
-                        className={`nav-item ${pathname === '/utilisateurs' ? 'active' : ''}`}
-                        style={{ color: pathname === '/utilisateurs' ? 'white' : '#6366f1', '--item-color': '#6366f1' } as any}
-                    >
-                        <ShieldCheck size={20} />
-                        <span>Droits d&apos;Accès</span>
-                    </Link>
-                )}
-                <button onClick={logout} className="nav-item" style={{ background: 'transparent', border: 'none', width: '100%', cursor: 'pointer', color: '#94a3b8' }}>
-                    <LogOut size={20} />
+            <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 'var(--space-3)' }}>
+                <div className="sidebar-user">
+                    <div className="sidebar-avatar" aria-hidden="true">{getInitials(user.username)}</div>
+                    <div style={{ minWidth: 0 }}>
+                        <div className="sidebar-user-name" title={user.username}>{user.username}</div>
+                        <div className="sidebar-user-role">{user.role.toLowerCase()}</div>
+                    </div>
+                </div>
+                <button type="button" onClick={logout} className="nav-item" style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>
+                    <LogOut size={ICON_SIZE} aria-hidden="true" />
                     <span>Déconnexion</span>
                 </button>
             </div>
-        </aside >
+        </aside>
     );
 };
 

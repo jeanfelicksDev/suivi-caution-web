@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, Save, X, RefreshCw, FileText, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from './AuthProvider';
+import { useFeedback } from '@/app/components/ui/Toast';
 
 interface RecouvrementRow {
     id?: number;
@@ -27,6 +28,7 @@ const emptyRow = (numFacture: string): RecouvrementRow => ({
 });
 
 export default function RecouvrementModal({ numFacture, onClose }: Props) {
+    const { confirm: confirmAction } = useFeedback();
     const [rows, setRows] = useState<RecouvrementRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -70,7 +72,7 @@ export default function RecouvrementModal({ numFacture, onClose }: Props) {
     const removeRow = async (idx: number) => {
         const row = rows[idx];
         if (!row.isNew && row.id) {
-            if (!confirm('Supprimer cette ligne ?')) return;
+            if (!(await confirmAction({ title: 'Supprimer cette ligne ?', message: 'La ligne sera définitivement supprimée.', confirmLabel: 'Supprimer', isDestructive: true }))) return;
             try {
                 const res = await fetch(`/api/recouvrement?id=${row.id}`, { 
                     method: 'DELETE',
@@ -141,28 +143,28 @@ export default function RecouvrementModal({ numFacture, onClose }: Props) {
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem'
         }}>
             <div style={{
-                background: 'white', borderRadius: '12px',
+                background: 'white', borderRadius: 'var(--radius-card)',
                 width: '100%', maxWidth: '800px', maxHeight: '90vh',
                 display: 'flex', flexDirection: 'column',
-                boxShadow: '0 25px 60px rgba(0,0,0,0.3)',
+                boxShadow: 'var(--shadow-overlay)',
                 overflow: 'hidden'
             }}>
                 {/* Header */}
                 <div style={{
                     padding: '1.25rem 1.5rem',
-                    background: '#14b8a6', // Teal 500
+                    background: 'var(--brand-500)', // Teal 500
                     color: 'white',
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between'
                 }}>
                     <div>
-                        <div style={{ fontWeight: 800, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <div style={{ fontWeight: 700, fontSize: 'var(--fs-md)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <FileText size={20} /> Montants à recouvrer
                         </div>
-                        <div style={{ fontSize: '0.8rem', opacity: 0.8, marginTop: '0.15rem' }}>
+                        <div style={{ fontSize: 'var(--fs-sm)', opacity: 0.8, marginTop: '0.15rem' }}>
                             Dossier : <strong>{numFacture}</strong>
                         </div>
                     </div>
-                    <button onClick={() => onClose(hasSavedChanges)} style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', borderRadius: '6px', padding: '0.4rem 0.6rem', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                    <button onClick={() => onClose(hasSavedChanges)} style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', borderRadius: 'var(--radius-control)', padding: '0.4rem 0.6rem', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                         <X size={18} />
                     </button>
                 </div>
@@ -171,11 +173,11 @@ export default function RecouvrementModal({ numFacture, onClose }: Props) {
                 {notification && (
                     <div style={{
                         padding: '0.65rem 1.5rem',
-                        background: notification.type === 'success' ? '#f0fdf4' : '#fef2f2',
-                        color: notification.type === 'success' ? '#16a34a' : '#dc2626',
-                        fontWeight: 700, fontSize: '0.85rem',
+                        background: notification.type === 'success' ? 'var(--success-bg)' : 'var(--danger-bg)',
+                        color: notification.type === 'success' ? 'var(--success)' : 'var(--danger)',
+                        fontWeight: 700, fontSize: 'var(--fs-sm)',
                         display: 'flex', alignItems: 'center', gap: '0.5rem',
-                        borderBottom: `1px solid ${notification.type === 'success' ? '#bbf7d0' : '#fecaca'}`
+                        borderBottom: `1px solid ${notification.type === 'success' ? 'var(--success-border)' : 'var(--danger-border)'}`
                     }}>
                         {notification.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
                         {notification.msg}
@@ -190,11 +192,11 @@ export default function RecouvrementModal({ numFacture, onClose }: Props) {
                             <p>Chargement...</p>
                         </div>
                     ) : (
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-base)' }}>
                             <thead>
-                                <tr style={{ background: '#f0fdfa', borderBottom: '2px solid #5eead4' }}>
+                                <tr style={{ background: 'var(--brand-50)', borderBottom: '2px solid var(--brand-200)' }}>
                                     {['Libellé', 'Montant (FCFA)', ''].map(h => (
-                                        <th key={h} style={{ padding: '0.6rem 0.75rem', textAlign: 'left', fontWeight: 700, fontSize: '0.75rem', color: '#115e59', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{h}</th>
+                                        <th key={h} style={{ padding: '0.6rem 0.75rem', textAlign: 'left', fontWeight: 700, fontSize: 'var(--fs-xs)', color: 'var(--brand-800)', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -208,25 +210,25 @@ export default function RecouvrementModal({ numFacture, onClose }: Props) {
                                 )}
                                 {rows.map((row, idx) => (
                                     <tr key={row.id ?? `new-${idx}`}
-                                        style={{ borderBottom: '1px solid var(--border)', background: row.isDirty || row.isNew ? '#fefce8' : 'white' }}>
+                                        style={{ borderBottom: '1px solid var(--border)', background: row.isDirty || row.isNew ? 'var(--warning-bg)' : 'white' }}>
                                         <td style={{ padding: '0.6rem 0.5rem' }}>
                                             <input type="text" value={row.libelle || ''}
                                                 onChange={e => handleChange(idx, 'libelle', e.target.value)}
                                                 placeholder="Ex: Frais de transport"
                                                 disabled={!canWrite}
-                                                style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.875rem', background: !canWrite ? '#f8fafc' : 'white' }} />
+                                                style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-base)', background: !canWrite ? 'var(--gray-50)' : 'white' }} />
                                         </td>
                                         <td style={{ padding: '0.6rem 0.5rem', width: '200px' }}>
                                             <input type="number" value={row.montant ?? ''}
                                                 onChange={e => handleChange(idx, 'montant', e.target.value ? parseFloat(e.target.value) : null)}
                                                 placeholder="0"
                                                 disabled={!canWrite}
-                                                style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.875rem', textAlign: 'right', background: !canWrite ? '#f8fafc' : 'white' }} />
+                                                style={{ width: '100%', padding: '0.5rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-base)', textAlign: 'right', background: !canWrite ? 'var(--gray-50)' : 'white' }} />
                                         </td>
                                         <td style={{ padding: '0.6rem 0.5rem', width: '50px', textAlign: 'center' }}>
                                             {canWrite && (
                                                 <button onClick={() => removeRow(idx)}
-                                                    style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '0.3rem', borderRadius: '4px', display: 'inline-flex', alignItems: 'center' }}>
+                                                    style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', padding: '0.3rem', borderRadius: 'var(--radius-control)', display: 'inline-flex', alignItems: 'center' }}>
                                                     <Trash2 size={18} />
                                                 </button>
                                             )}
@@ -236,9 +238,9 @@ export default function RecouvrementModal({ numFacture, onClose }: Props) {
                             </tbody>
                             {rows.length > 0 && (
                                 <tfoot>
-                                    <tr style={{ background: '#f0fdfa', borderTop: '2px solid #5eead4', fontWeight: 800 }}>
-                                        <td style={{ padding: '0.8rem 0.75rem', color: '#115e59' }}>TOTAL A RECOUVRER</td>
-                                        <td style={{ padding: '0.8rem 0.75rem', textAlign: 'right', color: '#0f766e', fontSize: '1rem' }}>
+                                    <tr style={{ background: 'var(--brand-50)', borderTop: '2px solid var(--brand-200)', fontWeight: 700 }}>
+                                        <td style={{ padding: '0.8rem 0.75rem', color: 'var(--brand-800)' }}>TOTAL A RECOUVRER</td>
+                                        <td style={{ padding: '0.8rem 0.75rem', textAlign: 'right', color: 'var(--brand-700)', fontSize: 'var(--fs-md)' }}>
                                             {totalMontant.toLocaleString('fr-FR')} FCFA
                                         </td>
                                         <td></td>
@@ -254,22 +256,22 @@ export default function RecouvrementModal({ numFacture, onClose }: Props) {
                     padding: '1rem 1.5rem',
                     borderTop: '1px solid var(--border)',
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    background: '#f8fafc'
+                    background: 'var(--gray-50)'
                 }}>
                     {canWrite ? (
                         <button onClick={addRow}
-                            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'white', border: '1px solid var(--border)', borderRadius: '6px', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem' }}>
+                            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'white', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-sm)' }}>
                             <Plus size={16} /> Ajouter une ligne
                         </button>
                     ) : <div></div>}
                     <div style={{ display: 'flex', gap: '0.75rem' }}>
                         <button onClick={() => onClose(hasSavedChanges)}
-                            style={{ background: 'white', border: '1px solid var(--border)', borderRadius: '6px', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem' }}>
+                            style={{ background: 'white', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-sm)' }}>
                             {canWrite ? 'Fermer' : 'Quitter'}
                         </button>
                         {canWrite && (
                             <button onClick={saveAll} disabled={saving}
-                                style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: '#14b8a6', color: 'white', border: 'none', borderRadius: '6px', padding: '0.5rem 1.25rem', cursor: 'pointer', fontWeight: 800, fontSize: '0.85rem' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'var(--brand-500)', color: 'white', border: 'none', borderRadius: 'var(--radius-control)', padding: '0.5rem 1.25rem', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-sm)' }}>
                                 {saving ? <RefreshCw size={15} style={{ animation: 'spin 1s linear infinite' }} /> : <Save size={15} />}
                                 Enregistrer
                             </button>

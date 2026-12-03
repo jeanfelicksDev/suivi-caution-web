@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { formatNumber } from '@/app/lib/format';
 
 interface FormattedNumberInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
   value: number | null | undefined;
@@ -10,7 +11,7 @@ export default function FormattedNumberInput({ value, onChange, ...props }: Form
 
   useEffect(() => {
     if (value != null) {
-      setDisplayVal(new Intl.NumberFormat('fr-FR').format(Number(value)));
+      setDisplayVal(formatNumber(Number(value)));
     } else {
       setDisplayVal('');
     }
@@ -24,7 +25,7 @@ export default function FormattedNumberInput({ value, onChange, ...props }: Form
       return;
     }
     const parsed = parseInt(rawString, 10);
-    setDisplayVal(new Intl.NumberFormat('fr-FR').format(parsed));
+    setDisplayVal(formatNumber(parsed));
     onChange(parsed);
   };
 

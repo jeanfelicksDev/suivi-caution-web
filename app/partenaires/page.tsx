@@ -88,11 +88,11 @@ export default function PartenairesPage() {
         <div className="container" style={{ padding: '2rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
                 <div>
-                    <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '1.75rem', fontWeight: 800, margin: 0, color: 'var(--primary)' }}>
+                    <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: 'var(--fs-xl)', fontWeight: 700, margin: 0, color: 'var(--primary)' }}>
                         <ShieldCheck size={28} color="var(--accent)" />
                         Gestion des Partenaires
                         {!loading && (
-                            <span style={{ fontSize: '0.85rem', fontWeight: 700, background: 'var(--accent)', color: 'white', borderRadius: '20px', padding: '0.2rem 0.75rem', marginLeft: '0.25rem' }}>
+                            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, background: 'var(--accent)', color: 'white', borderRadius: 'var(--radius-pill)', padding: '0.2rem 0.75rem', marginLeft: '0.25rem' }}>
                                 {partenaires.length} partenaire{partenaires.length > 1 ? 's' : ''}
                             </span>
                         )}
@@ -133,45 +133,45 @@ export default function PartenairesPage() {
                 <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: 'calc(100vh - 260px)' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                         <thead style={{ position: 'sticky', top: 0, zIndex: 10 }}>
-                            <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                                <th style={{ padding: '0.75rem 0.5rem 0.75rem 1rem', fontSize: '0.7rem', textTransform: 'uppercase', color: '#94a3b8', width: 48, textAlign: 'center' }}>#</th>
-                                <th style={{ padding: '1rem', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b' }}>Nom Partenaire</th>
-                                <th style={{ padding: '1rem', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b' }}>Type</th>
-                                <th style={{ padding: '1rem', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b' }}>Numéro FNE</th>
-                                <th style={{ padding: '1rem', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b' }}>Contact</th>
-                                <th style={{ padding: '1rem', fontSize: '0.75rem', textTransform: 'uppercase', color: '#64748b', textAlign: 'right' }}>Actions</th>
+                            <tr style={{ background: 'var(--gray-50)', borderBottom: '2px solid var(--gray-200)' }}>
+                                <th style={{ padding: '0.75rem 0.5rem 0.75rem 1rem', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--gray-400)', width: 48, textAlign: 'center' }}>#</th>
+                                <th style={{ padding: '1rem', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--gray-500)' }}>Nom Partenaire</th>
+                                <th style={{ padding: '1rem', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--gray-500)' }}>Type</th>
+                                <th style={{ padding: '1rem', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--gray-500)' }}>Numéro FNE</th>
+                                <th style={{ padding: '1rem', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--gray-500)' }}>Contact</th>
+                                <th style={{ padding: '1rem', fontSize: 'var(--fs-xs)', textTransform: 'uppercase', color: 'var(--gray-500)', textAlign: 'right' }}>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {loading ? (
                                 <tr>
-                                    <td colSpan={5} style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>Chargement...</td>
+                                    <td colSpan={5} style={{ padding: '2rem', textAlign: 'center', color: 'var(--gray-400)' }}>Chargement...</td>
                                 </tr>
                             ) : partenaires.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>Aucun partenaire trouvé.</td>
+                                    <td colSpan={5} style={{ padding: '2rem', textAlign: 'center', color: 'var(--gray-400)' }}>Aucun partenaire trouvé.</td>
                                 </tr>
                             ) : (
                                 partenaires.map((p, index) => (
-                                    <tr key={p.id_partenaire} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                                        <td style={{ padding: '0.75rem 0.5rem', textAlign: 'center', color: '#94a3b8', fontSize: '0.75rem', fontWeight: 600 }}>{index + 1}</td>
+                                    <tr key={p.id_partenaire} style={{ borderBottom: '1px solid var(--gray-100)' }}>
+                                        <td style={{ padding: '0.75rem 0.5rem', textAlign: 'center', color: 'var(--gray-400)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>{index + 1}</td>
                                         <td style={{ padding: '1rem', fontWeight: 600 }}>{p.nom_partenaire}</td>
                                         <td style={{ padding: '1rem' }}>
                                             <div style={{ display: 'flex', gap: '0.4rem' }}>
                                                 {p.est_client === 1 && (
-                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', padding: '0.2rem 0.5rem', background: '#ecfdf5', color: '#059669', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 700 }}>
+                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', padding: '0.2rem 0.5rem', background: 'var(--success-bg)', color: 'var(--success)', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
                                                         <User size={12} /> Client
                                                     </span>
                                                 )}
                                                 {p.est_transitaire === 1 && (
-                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', padding: '0.2rem 0.5rem', background: '#eff6ff', color: '#2563eb', borderRadius: '4px', fontSize: '0.7rem', fontWeight: 700 }}>
+                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem', padding: '0.2rem 0.5rem', background: 'var(--brand-50)', color: 'var(--brand-600)', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
                                                         <Building size={12} /> Transitaire
                                                     </span>
                                                 )}
                                             </div>
                                         </td>
-                                        <td style={{ padding: '1rem', color: '#64748b' }}>{p.num_fne || '—'}</td>
-                                        <td style={{ padding: '1rem', fontSize: '0.8rem', color: '#64748b' }}>
+                                        <td style={{ padding: '1rem', color: 'var(--gray-500)' }}>{p.num_fne || '—'}</td>
+                                        <td style={{ padding: '1rem', fontSize: 'var(--fs-sm)', color: 'var(--gray-500)' }}>
                                             {p.telephone ? <div>📞 {p.telephone}</div> : '—'}
                                         </td>
                                         <td style={{ padding: '0.75rem', textAlign: 'right' }}>
@@ -182,7 +182,7 @@ export default function PartenairesPage() {
                                                     style={{ padding: '0.4rem', display: 'inline-flex' }}
                                                     title={canWritePartenaire ? "Modifier" : "Consulter"}
                                                 >
-                                                    {canWritePartenaire ? <Edit2 size={15} color="var(--accent)" /> : <Eye size={15} color="#94a3b8" />}
+                                                    {canWritePartenaire ? <Edit2 size={15} color="var(--accent)" /> : <Eye size={15} color="var(--gray-400)" />}
                                                 </button>
                                                 {canWritePartenaire && (
                                                     <button
@@ -191,10 +191,10 @@ export default function PartenairesPage() {
                                                         style={{
                                                             padding: deleteConfirmId === p.id_partenaire ? '0.4rem 0.6rem' : '0.4rem',
                                                             display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
-                                                            borderRadius: '6px', border: '1px solid #fca5a5', cursor: 'pointer',
-                                                            background: deleteConfirmId === p.id_partenaire ? '#dc2626' : '#fee2e2',
-                                                            color: deleteConfirmId === p.id_partenaire ? 'white' : '#b91c1c',
-                                                            fontWeight: 700, fontSize: '0.72rem',
+                                                            borderRadius: 'var(--radius-control)', border: '1px solid var(--danger-border)', cursor: 'pointer',
+                                                            background: deleteConfirmId === p.id_partenaire ? 'var(--danger)' : 'var(--danger-bg)',
+                                                            color: deleteConfirmId === p.id_partenaire ? 'white' : 'var(--danger-fg)',
+                                                            fontWeight: 700, fontSize: 'var(--fs-xs)',
                                                             transition: 'all 0.2s', whiteSpace: 'nowrap'
                                                         }}
                                                         title="Supprimer"

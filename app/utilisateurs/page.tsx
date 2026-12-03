@@ -17,24 +17,24 @@ const SECTIONS = [
     {
         id: 'DASHBOARD',
         label: 'Tableau de Bord',
-        color: '#6366f1',
-        bg: '#eef2ff',
+        color: 'var(--brand-700)',
+        bg: 'var(--brand-50)',
         single: true,
         cols: [{ id: 'DASHBOARD', sub: 'Accès' }]
     },
     {
         id: 'ATTENTE',
         label: 'Dossiers en Attente',
-        color: '#f59e0b',
-        bg: '#fffbeb',
+        color: 'var(--warning)',
+        bg: 'var(--warning-bg)',
         single: true,
         cols: [{ id: 'ATTENTE', sub: 'Accès' }]
     },
     {
         id: 'DOSSIER',
         label: 'Nouveau Dossier & Rech.',
-        color: '#3b82f6',
-        bg: '#eff6ff',
+        color: 'var(--brand-500)',
+        bg: 'var(--brand-50)',
         single: false,
         cols: [
             { id: 'DOSSIER_READ', sub: 'Lecture' },
@@ -44,8 +44,8 @@ const SECTIONS = [
     {
         id: 'CHEQUE',
         label: 'Chèque Émis',
-        color: '#10b981',
-        bg: '#f0fdf4',
+        color: 'var(--success)',
+        bg: 'var(--success-bg)',
         single: false,
         cols: [
             { id: 'CHEQUE_READ', sub: 'Lecture' },
@@ -55,8 +55,8 @@ const SECTIONS = [
     {
         id: 'PARTENAIRE',
         label: 'Partenaire',
-        color: '#8b5cf6',
-        bg: '#faf5ff',
+        color: 'var(--brand-700)',
+        bg: 'var(--brand-50)',
         single: false,
         cols: [
             { id: 'PARTENAIRE_READ', sub: 'Lecture' },
@@ -66,8 +66,8 @@ const SECTIONS = [
     {
         id: 'HISTORIQUE',
         label: 'Historique',
-        color: '#64748b',
-        bg: '#f8fafc',
+        color: 'var(--gray-500)',
+        bg: 'var(--gray-50)',
         single: false,
         cols: [
             { id: 'HISTORIQUE_READ', sub: 'Lecture' },
@@ -77,8 +77,8 @@ const SECTIONS = [
     {
         id: 'CONSULTATION_CLIENT',
         label: 'Consultation Client',
-        color: '#ec4899',
-        bg: '#fdf2f8',
+        color: 'var(--brand-700)',
+        bg: 'var(--brand-50)',
         single: true,
         cols: [{ id: 'CONSULTATION_CLIENT', sub: 'Accès' }]
     },
@@ -183,10 +183,10 @@ export default function UsersPermissionsPage() {
         <div style={{ padding: '2rem', width: '100%', margin: '0 auto' }}>
             <header style={{ marginBottom: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
                 <div>
-                    <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '1.9rem', color: 'var(--primary)', fontWeight: 800, marginBottom: '0.4rem' }}>
+                    <h1 style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '1.9rem', color: 'var(--primary)', fontWeight: 700, marginBottom: '0.4rem' }}>
                         <ShieldCheck size={34} color="var(--accent)" /> Attribution des Droits
                     </h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
+                    <p style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-base)' }}>
                         Configurez les accès de chaque utilisateur par section. Les <strong>Administrateurs</strong> ont un accès total automatique.
                     </p>
                 </div>
@@ -194,18 +194,18 @@ export default function UsersPermissionsPage() {
 
             {/* Section Paramètres Globaux */}
             {currentUser?.role === 'ADMIN' && (
-                <section className="card" style={{ marginBottom: '2rem', borderTop: '4px solid #6366f1' }}>
+                <section className="card" style={{ marginBottom: '2rem', borderTop: '4px solid var(--brand-700)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                        <div style={{ background: '#eef2ff', color: '#6366f1', padding: '0.5rem', borderRadius: '8px' }}>
+                        <div style={{ background: 'var(--brand-50)', color: 'var(--brand-700)', padding: '0.5rem', borderRadius: 'var(--radius-control)' }}>
                             <RefreshCw size={20} />
                         </div>
-                        <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700 }}>Paramètres Globaux</h2>
+                        <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700 }}>Paramètres Globaux</h2>
                     </div>
                     
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                         <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}>
                             <div style={{ flex: 3, minWidth: '300px' }}>
-                                <label style={{ display: 'block', fontWeight: 700, fontSize: '0.85rem', color: '#334155', marginBottom: '0.4rem' }}>
+                                <label style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-sm)', color: 'var(--gray-700)', marginBottom: '0.4rem' }}>
                                     Chemin des fichiers scannés (ex: file:///C:/MonDossier)
                                 </label>
                                 <input 
@@ -213,24 +213,24 @@ export default function UsersPermissionsPage() {
                                     placeholder="file:///C:/..." 
                                     value={scanPath}
                                     onChange={(e) => setScanPath(e.target.value)}
-                                    style={{ width: '100%', padding: '0.6rem 1rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                                    style={{ width: '100%', padding: '0.6rem 1rem', borderRadius: 'var(--radius-control)', border: '1px solid var(--gray-300)' }}
                                 />
                             </div>
                             <div style={{ flex: 1, minWidth: '150px' }}>
-                                <label style={{ display: 'block', fontWeight: 700, fontSize: '0.85rem', color: '#334155', marginBottom: '0.4rem' }}>
+                                <label style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-sm)', color: 'var(--gray-700)', marginBottom: '0.4rem' }}>
                                     Délai de déconnexion (min)
                                 </label>
                                 <input 
                                     type="number" 
                                     value={logoutDelay}
                                     onChange={(e) => setLogoutDelay(parseInt(e.target.value))}
-                                    style={{ width: '100%', padding: '0.6rem 1rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                                    style={{ width: '100%', padding: '0.6rem 1rem', borderRadius: 'var(--radius-control)', border: '1px solid var(--gray-300)' }}
                                 />
                             </div>
                         </div>
                         
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <p style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                            <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--gray-500)' }}>
                                 Ces paramètres affectent l'ensemble des utilisateurs de l'application.
                             </p>
                             <button 
@@ -258,12 +258,12 @@ export default function UsersPermissionsPage() {
                 </section>
             )}
 
-            {successMsg && <div style={{ padding: '0.7rem 1rem', marginBottom: '1.25rem', background: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', color: '#15803d', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CheckCircle2 size={16} />{successMsg}</div>}
-            {errorMsg && <div style={{ padding: '0.7rem 1rem', marginBottom: '1.25rem', background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: '8px', color: '#b91c1c', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><AlertCircle size={16} />{errorMsg}</div>}
+            {successMsg && <div style={{ padding: '0.7rem 1rem', marginBottom: '1.25rem', background: 'var(--success-bg)', border: '1px solid var(--success-border)', borderRadius: 'var(--radius-control)', color: 'var(--success-fg)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><CheckCircle2 size={16} />{successMsg}</div>}
+            {errorMsg && <div style={{ padding: '0.7rem 1rem', marginBottom: '1.25rem', background: 'var(--danger-bg)', border: '1px solid var(--danger-border)', borderRadius: 'var(--radius-control)', color: 'var(--danger-fg)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem' }}><AlertCircle size={16} />{errorMsg}</div>}
 
             <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 <div style={{ overflowX: 'auto' }} className="hide-scrollbar">
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
                         <thead>
                             {/* Row 1 – Section headers */}
                             <tr style={{ background: 'var(--primary-dark)' }}>
@@ -282,7 +282,7 @@ export default function UsersPermissionsPage() {
                                             textAlign: 'center',
                                             color: 'white',
                                             fontWeight: 700,
-                                            fontSize: '0.63rem',
+                                            fontSize: 'var(--fs-xs)',
                                             textTransform: 'uppercase',
                                             letterSpacing: '0.04em',
                                             borderLeft: '2px solid rgba(255,255,255,0.12)',
@@ -292,8 +292,8 @@ export default function UsersPermissionsPage() {
                                     >
                                         <span style={{
                                             display: 'inline-flex', alignItems: 'center', gap: 4,
-                                            background: `${s.color}33`, borderRadius: 20,
-                                            padding: '2px 6px', fontSize: '0.62rem'
+                                            background: `color-mix(in srgb, ${s.color} 20%, transparent)`, borderRadius: 20,
+                                            padding: '2px 6px', fontSize: 'var(--fs-xs)'
                                         }}>
                                             <span style={{ width: 6, height: 6, borderRadius: '50%', background: s.color, display: 'inline-block', flexShrink: 0 }} />
                                             {s.label}
@@ -306,14 +306,14 @@ export default function UsersPermissionsPage() {
                             </tr>
 
                             {/* Row 2 – Sub-column labels */}
-                            <tr style={{ background: '#1e293b' }}>
+                            <tr style={{ background: 'var(--gray-800)' }}>
                                 {SECTIONS.flatMap(s => s.cols.map((col, ci) => (
                                     <th key={col.id} style={{
                                         padding: '0.25rem 0.3rem 0.4rem',
                                         textAlign: 'center',
                                         fontSize: '0.58rem',
                                         fontWeight: 600,
-                                        color: ci === 0 ? s.color : '#94a3b8',
+                                        color: ci === 0 ? s.color : 'var(--gray-400)',
                                         borderLeft: ci === 0 ? `2px solid rgba(255,255,255,0.12)` : '1px solid rgba(255,255,255,0.06)',
                                         textTransform: 'uppercase',
                                         letterSpacing: '0.04em',
@@ -331,23 +331,23 @@ export default function UsersPermissionsPage() {
                                 return (
                                     <tr key={user.id} style={{
                                         borderBottom: '1px solid var(--border)',
-                                        background: idx % 2 === 0 ? 'white' : '#f8fafc',
+                                        background: idx % 2 === 0 ? 'white' : 'var(--gray-50)',
                                         transition: 'background 0.15s'
                                     }}>
                                         {/* Utilisateur */}
                                         <td style={{ padding: '0.8rem 1rem', borderRight: '2px solid var(--border)' }}>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                                                 <div style={{
-                                                    background: isAdmin ? '#fef3c7' : '#e2e8f0',
-                                                    color: isAdmin ? '#92400e' : '#475569',
+                                                    background: isAdmin ? 'var(--warning-bg)' : 'var(--gray-200)',
+                                                    color: isAdmin ? 'var(--warning-fg)' : 'var(--gray-600)',
                                                     borderRadius: '50%', width: 36, height: 36,
                                                     display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
                                                 }}>
                                                     <UserCheck size={17} />
                                                 </div>
                                                 <div>
-                                                    <div style={{ fontWeight: 800, color: 'var(--text-main)', fontSize: '0.88rem', whiteSpace: 'nowrap' }}>{user.username}</div>
-                                                    <div style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>{user.email}</div>
+                                                    <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: 'var(--fs-base)', whiteSpace: 'nowrap' }}>{user.username}</div>
+                                                    <div style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-xs)' }}>{user.email}</div>
                                                 </div>
                                             </div>
                                         </td>
@@ -358,11 +358,11 @@ export default function UsersPermissionsPage() {
                                                 value={user.role}
                                                 onChange={(e) => handleRoleChange(user.id, e.target.value)}
                                                 style={{
-                                                    padding: '0.35rem 0.8rem', borderRadius: '20px',
-                                                    border: `2px solid ${isAdmin ? '#f59e0b' : '#cbd5e1'}`,
-                                                    fontSize: '0.75rem', fontWeight: 700,
-                                                    background: isAdmin ? '#fef3c7' : 'white',
-                                                    color: isAdmin ? '#92400e' : '#334155',
+                                                    padding: '0.35rem 0.8rem', borderRadius: 'var(--radius-pill)',
+                                                    border: `2px solid ${isAdmin ? 'var(--warning)' : 'var(--gray-300)'}`,
+                                                    fontSize: 'var(--fs-xs)', fontWeight: 700,
+                                                    background: isAdmin ? 'var(--warning-bg)' : 'white',
+                                                    color: isAdmin ? 'var(--warning-fg)' : 'var(--gray-700)',
                                                     cursor: 'pointer', appearance: 'auto',
                                                     minWidth: 120
                                                 }}
@@ -379,8 +379,8 @@ export default function UsersPermissionsPage() {
                                                 <td key={col.id} style={{
                                                     padding: '0.4rem 0.3rem',
                                                     textAlign: 'center',
-                                                    borderLeft: ci === 0 ? '2px solid var(--border)' : '1px solid #e2e8f0',
-                                                    background: checked && !isAdmin ? `${s.color}09` : 'transparent',
+                                                    borderLeft: ci === 0 ? '2px solid var(--border)' : '1px solid var(--gray-200)',
+                                                    background: checked && !isAdmin ? `color-mix(in srgb, ${s.color} 4%, transparent)` : 'transparent',
                                                     verticalAlign: 'middle',
                                                     transition: 'background 0.2s'
                                                 }}>
@@ -410,7 +410,7 @@ export default function UsersPermissionsPage() {
                                                     onClick={() => saveUser(user)}
                                                     disabled={savingId === user.id || deletingId === user.id}
                                                     title="Enregistrer"
-                                                    style={{ padding: '0.45rem 0.7rem', borderRadius: '8px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center' }}
+                                                    style={{ padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-sm)', display: 'inline-flex', alignItems: 'center' }}
                                                 >
                                                     {savingId === user.id ? <RefreshCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> : <Save size={14} />}
                                                 </button>
@@ -419,11 +419,11 @@ export default function UsersPermissionsPage() {
                                                     disabled={deletingId === user.id}
                                                     title="Supprimer"
                                                     style={{
-                                                        padding: '0.45rem 0.7rem', borderRadius: '8px',
-                                                        border: '1px solid #fca5a5', cursor: 'pointer',
-                                                        fontSize: '0.75rem', fontWeight: 700,
-                                                        background: deleteConfirmId === user.id ? '#dc2626' : '#fee2e2',
-                                                        color: deleteConfirmId === user.id ? 'white' : '#b91c1c',
+                                                        padding: '0.45rem 0.7rem', borderRadius: 'var(--radius-control)',
+                                                        border: '1px solid var(--danger-border)', cursor: 'pointer',
+                                                        fontSize: 'var(--fs-xs)', fontWeight: 700,
+                                                        background: deleteConfirmId === user.id ? 'var(--danger)' : 'var(--danger-bg)',
+                                                        color: deleteConfirmId === user.id ? 'white' : 'var(--danger-fg)',
                                                         display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
                                                         transition: 'all 0.2s', whiteSpace: 'nowrap'
                                                     }}

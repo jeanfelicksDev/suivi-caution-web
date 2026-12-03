@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Upload, FileSpreadsheet, Send, RefreshCw, CheckCircle2, AlertTriangle, CalendarDays, List, X, Trash2 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { useAuth } from '../components/AuthProvider';
+import { useFeedback } from '@/app/components/ui/Toast';
 
 /* ── Types ───────────────────────────────────────────────── */
 interface ChequeRow {
@@ -37,6 +38,7 @@ const COLS: { key: keyof ChequeRow; label: string }[] = [
 
 /* ── Page ────────────────────────────────────────────────── */
 export default function ChequesPage() {
+    const { notify, confirm: confirmAction } = useFeedback();
     const fileRef = useRef<HTMLInputElement>(null);
     const dateInputRef = useRef<HTMLInputElement>(null);
     const [dateListeRecu, setDateListeRecu] = useState('');
@@ -303,10 +305,10 @@ export default function ChequesPage() {
                 }
             } else {
                 const errData = await res.json();
-                alert(`Erreur lors de la suppression : ${errData.error || 'Erreur inconnue'}`);
+                notify('error', `Suppression impossible : ${errData.error || 'erreur inconnue'}.`);
             }
         } catch {
-            alert('Erreur réseau.');
+            notify('error', 'Connexion au serveur impossible. Réessayez.');
         }
     };
 
@@ -320,7 +322,7 @@ export default function ChequesPage() {
             return;
         }
 
-        if (!confirm('Supprimer ce chèque de la base de données ?')) return;
+        if (!(await confirmAction({ title: 'Supprimer ce chèque ?', message: 'Le chèque sera retiré de la base de données.', confirmLabel: 'Supprimer', isDestructive: true }))) return;
 
         try {
             // @ts-ignore
@@ -341,10 +343,10 @@ export default function ChequesPage() {
                 newRows.splice(index, 1);
                 setRows(newRows);
             } else {
-                alert('Erreur suppression ligne.');
+                notify('error', 'Suppression de la ligne impossible.');
             }
         } catch {
-            alert('Erreur réseau.');
+            notify('error', 'Connexion au serveur impossible. Réessayez.');
         }
     };
 
@@ -354,13 +356,13 @@ export default function ChequesPage() {
             {/* En-tête */}
             <header style={{ marginBottom: '1.5rem' }}>
                 <h1 style={{
-                    fontSize: '1.8rem', marginBottom: '0.2rem',
+                    fontSize: 'var(--fs-xl)', marginBottom: '0.2rem',
                     background: 'linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%)',
                     WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
                 }}>
                     Chèques Émis
                 </h1>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                <p style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-base)' }}>
                     Chargez la liste PDF ou Excel des chèques émis par la comptabilité et déversez-la dans la base de données.
                 </p>
             </header>
@@ -385,22 +387,22 @@ export default function ChequesPage() {
                                     onFocus={(e) => (e.target.type = "date")}
                                     onBlur={(e) => !dateListeRecu && (e.target.type = "text")}
                                     placeholder="JJ/MM/AAAA"
-                                    style={{ fontWeight: 700, outline: showDateWarning ? '2px solid #ef4444' : undefined }}
+                                    style={{ fontWeight: 700, outline: showDateWarning ? '2px solid var(--danger)' : undefined }}
                                 />
                                 {showDateWarning && (
                                     <div style={{
                                         position: 'absolute', top: '100%', left: 0, zIndex: 50,
                                         marginTop: '6px',
-                                        background: '#1e293b', color: 'white',
+                                        background: 'var(--gray-800)', color: 'white',
                                         padding: '0.5rem 0.85rem',
-                                        borderRadius: '6px',
-                                        fontSize: '0.8rem', fontWeight: 600,
+                                        borderRadius: 'var(--radius-control)',
+                                        fontSize: 'var(--fs-sm)', fontWeight: 600,
                                         whiteSpace: 'nowrap',
-                                        boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+                                        boxShadow: 'var(--shadow-card)',
                                         display: 'flex', alignItems: 'center', gap: '0.4rem',
                                         animation: 'fadeIn 0.15s ease'
                                     }}>
-                                        <span style={{ color: '#fbbf24', fontSize: '1rem' }}>⚠</span>
+                                        <span style={{ color: 'var(--warning)', fontSize: 'var(--fs-md)' }}>⚠</span>
                                         La date de chèque doit d&apos;abord être renseignée
                                         {/* Flèche vers le haut */}
                                         <span style={{
@@ -408,7 +410,7 @@ export default function ChequesPage() {
                                             width: 0, height: 0,
                                             borderLeft: '6px solid transparent',
                                             borderRight: '6px solid transparent',
-                                            borderBottom: '6px solid #1e293b'
+                                            borderBottom: '6px solid var(--gray-800)'
                                         }} />
                                     </div>
                                 )}
@@ -450,21 +452,21 @@ export default function ChequesPage() {
                                     }}
                                     style={{
                                         border: `2px dashed ${dragging ? 'var(--accent)' : 'var(--border)'}`,
-                                        borderRadius: '4px',
+                                        borderRadius: 'var(--radius-control)',
                                         padding: '0.75rem 1rem',
                                         cursor: canWriteCheque ? 'pointer' : 'not-allowed',
-                                        background: dragging ? '#f0f9ff' : 'var(--primary-light)',
+                                        background: dragging ? 'var(--brand-50)' : 'var(--primary-light)',
                                         display: 'flex', alignItems: 'center', gap: '0.75rem',
                                         transition: 'all 0.2s',
                                         opacity: canWriteCheque ? 1 : 0.6
                                     }}>
                                     <FileSpreadsheet size={22} color="var(--accent)" />
                                     <div style={{ flex: 1 }}>
-                                        <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>
+                                        <div style={{ fontWeight: 700, fontSize: 'var(--fs-sm)' }}>
                                             {!canWriteCheque ? 'Lecture seule (Importation désactivée)' : (fileName || 'Glissez le fichier PDF ou Excel ici ou cliquez pour choisir')}
                                         </div>
                                         {fileName && (
-                                            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                                            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
                                                 {rows.length} ligne{rows.length > 1 ? 's' : ''} détectée{rows.length > 1 ? 's' : ''}
                                             </div>
                                         )}
@@ -478,7 +480,7 @@ export default function ChequesPage() {
                             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', alignItems: 'center' }}>
                                 {(rows.length > 0 || result) && (
                                     <button className="btn btn-secondary" onClick={resetAll}
-                                        style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', padding: '0.4rem 1rem' }}>
+                                        style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--fs-sm)', padding: '0.4rem 1rem' }}>
                                         <X size={14} /> {canWriteCheque ? 'Réinitialiser' : 'Fermer la vue'}
                                     </button>
                                 )}
@@ -489,7 +491,7 @@ export default function ChequesPage() {
                                         disabled={importing}
                                         style={{ 
                                             display: 'flex', alignItems: 'center', gap: '0.4rem', 
-                                            fontSize: '0.85rem', padding: '0.4rem 1.2rem',
+                                            fontSize: 'var(--fs-sm)', padding: '0.4rem 1.2rem',
                                             opacity: importing ? 0.5 : 1,
                                             cursor: importing ? 'not-allowed' : 'pointer'
                                         }}
@@ -504,23 +506,23 @@ export default function ChequesPage() {
 
                         {/* Messages */}
                         {importError && (
-                            <div style={{ marginTop: '0.75rem', padding: '0.6rem 1rem', background: '#fef2f2', border: '1px solid #fee2e2', borderRadius: '4px', color: '#b91c1c', fontSize: '0.85rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                            <div style={{ marginTop: '0.75rem', padding: '0.6rem 1rem', background: 'var(--danger-bg)', border: '1px solid var(--danger-bg)', borderRadius: 'var(--radius-control)', color: 'var(--danger-fg)', fontSize: 'var(--fs-sm)', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                                 <AlertTriangle size={16} /> {importError}
                             </div>
                         )}
                         {result && (
-                            <div style={{ marginTop: '0.75rem', padding: '0.75rem 1rem', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '4px', fontSize: '0.85rem' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, color: '#15803d', marginBottom: '0.25rem' }}>
+                            <div style={{ marginTop: '0.75rem', padding: '0.75rem 1rem', background: 'var(--success-bg)', border: '1px solid var(--success-border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-sm)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, color: 'var(--success-fg)', marginBottom: '0.25rem' }}>
                                     <CheckCircle2 size={16} /> Import terminé
                                 </div>
-                                <div style={{ color: '#374151' }}>
+                                <div style={{ color: 'var(--gray-700)' }}>
                                     ✅ <strong>{result.inserted}</strong> insérés &nbsp;|&nbsp; ⏭ <strong>{result.skipped}</strong> ignorés
                                     {result.errors.length > 0 && (
-                                        <span style={{ color: '#b91c1c' }}> &nbsp;|&nbsp; ⚠ {result.errors.length} erreur(s)</span>
+                                        <span style={{ color: 'var(--danger-fg)' }}> &nbsp;|&nbsp; ⚠ {result.errors.length} erreur(s)</span>
                                     )}
                                 </div>
                                 {result.errors.slice(0, 5).map((e, i) => (
-                                    <div key={i} style={{ color: '#b91c1c', fontSize: '0.78rem', marginTop: '0.2rem' }}>• {e}</div>
+                                    <div key={i} style={{ color: 'var(--danger-fg)', fontSize: 'var(--fs-sm)', marginTop: '0.2rem' }}>• {e}</div>
                                 ))}
                             </div>
                         )}
@@ -530,7 +532,7 @@ export default function ChequesPage() {
                     {(selectedListId || (result && rows.length > 0)) && (
                         <section className="card" style={{ padding: 0, overflow: 'hidden' }}>
                             <div style={{ padding: '0.65rem 1rem', background: 'var(--primary-light)', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ fontWeight: 700, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                                <span style={{ fontWeight: 700, fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
                                     {selectedListId
                                         ? <>Import : <strong>{selectedListLabel}</strong> — {rows.length} ligne{rows.length > 1 ? 's' : ''}</>
                                         : <>{rows.length} ligne{rows.length > 1 ? 's' : ''} — <em>Données importées</em></>
@@ -538,15 +540,15 @@ export default function ChequesPage() {
                                 </span>
                             </div>
                             <div className="hide-scrollbar" style={{ overflowX: 'auto', maxHeight: '55vh', overflowY: 'auto' }}>
-                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
                                     <thead style={{ position: 'sticky', top: 0 }}>
                                         <tr style={{ background: 'var(--primary)', color: 'white' }}>
                                             {COLS.map(c => (
-                                                <th key={c.key} style={{ padding: '0.6rem 0.8rem', textAlign: 'left', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>
+                                                <th key={c.key} style={{ padding: '0.6rem 0.8rem', textAlign: 'left', fontWeight: 700, fontSize: 'var(--fs-xs)', textTransform: 'uppercase', letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>
                                                     {c.label}
                                                 </th>
                                             ))}
-                                            <th style={{ padding: '0.6rem 0.8rem', textAlign: 'center', fontWeight: 700, fontSize: '0.72rem', textTransform: 'uppercase', width: 50 }}>
+                                            <th style={{ padding: '0.6rem 0.8rem', textAlign: 'center', fontWeight: 700, fontSize: 'var(--fs-xs)', textTransform: 'uppercase', width: 50 }}>
                                                 {canWriteCheque ? 'Actions' : ''}
                                             </th>
                                         </tr>
@@ -556,14 +558,14 @@ export default function ChequesPage() {
                                             <tr key={i} style={{ background: i % 2 === 0 ? 'white' : 'var(--primary-light)' }}>
                                                 {COLS.map(c => (
                                                     <td key={c.key} style={{ padding: '0.45rem 0.8rem', whiteSpace: 'nowrap', fontWeight: c.key === 'num_facture_caution' ? 700 : 400, color: c.key === 'num_facture_caution' ? 'var(--accent)' : 'inherit' }}>
-                                                        {row[c.key] != null && row[c.key] !== '' ? String(row[c.key]) : <span style={{ color: '#cbd5e1' }}>—</span>}
+                                                        {row[c.key] != null && row[c.key] !== '' ? String(row[c.key]) : <span style={{ color: 'var(--gray-300)' }}>—</span>}
                                                     </td>
                                                 ))}
                                                 <td style={{ padding: '0.45rem 0.8rem', textAlign: 'center' }}>
                                                     {canWriteCheque && (
                                                         <button 
                                                             onClick={() => handleDeleteRow(i)}
-                                                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', opacity: 0.6, transition: 'opacity 0.2s' }}
+                                                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--danger)', opacity: 0.6, transition: 'opacity 0.2s' }}
                                                             onMouseEnter={e => e.currentTarget.style.opacity = '1'}
                                                             onMouseLeave={e => e.currentTarget.style.opacity = '0.6'}
                                                             title="Supprimer la ligne"
@@ -586,7 +588,7 @@ export default function ChequesPage() {
                     <div style={{ padding: '0.75rem 1rem', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <List size={16} />
-                            <span style={{ fontWeight: 700, fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                            <span style={{ fontWeight: 700, fontSize: 'var(--fs-sm)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                                 Chèques Disponibles
                             </span>
                         </div>
@@ -602,7 +604,7 @@ export default function ChequesPage() {
                     </div>
 
                     {listes.length === 0 ? (
-                        <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+                        <div style={{ padding: '1.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)' }}>
                             <CalendarDays size={28} style={{ opacity: 0.3, marginBottom: '0.5rem' }} />
                             <p>Aucune liste importée</p>
                         </div>
@@ -637,10 +639,10 @@ export default function ChequesPage() {
                                                 <div style={{ fontWeight: 700, fontSize: '0.83rem' }}>{l.label}</div>
                                             </div>
                                             <span style={{
-                                                fontSize: '0.72rem', fontWeight: 700,
+                                                fontSize: 'var(--fs-xs)', fontWeight: 700,
                                                 background: isActive ? 'rgba(255,255,255,0.25)' : 'var(--primary-light)',
                                                 color: isActive ? 'white' : 'var(--text-muted)',
-                                                padding: '0.1rem 0.5rem', borderRadius: '4px',
+                                                padding: '0.1rem 0.5rem', borderRadius: 'var(--radius-control)',
                                             }}>
                                                 {l.count}
                                             </span>
@@ -651,7 +653,7 @@ export default function ChequesPage() {
                                                     onClick={(e) => handleDeleteList(e, l)}
                                                     style={{ 
                                                         background: 'none', border: 'none', cursor: 'pointer', 
-                                                        color: isActive ? 'white' : '#ef4444', 
+                                                        color: isActive ? 'white' : 'var(--danger)', 
                                                         padding: '0.65rem 0.75rem', 
                                                         display: 'flex', alignItems: 'center',
                                                         opacity: 0.8,
@@ -669,7 +671,7 @@ export default function ChequesPage() {
                                                     title="Supprimer toute la liste"
                                                 >
                                                     {deleteConfirmId === l.id ? (
-                                                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f87171' }}>Confirmer ?</span>
+                                                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--danger-border)' }}>Confirmer ?</span>
                                                     ) : (
                                                         <Trash2 size={16} />
                                                     )}

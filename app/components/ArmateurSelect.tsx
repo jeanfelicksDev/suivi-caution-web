@@ -71,7 +71,7 @@ export default function ArmateurSelect({ value, onChange, name = 'armateur', sty
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     className={value ? 'has-value' : ''}
-                    style={{ flex: 1, minWidth: 0, ...style, cursor: disabled ? 'not-allowed' : 'default', background: disabled ? '#f8fafc' : 'white' }}
+                    style={{ flex: 1, minWidth: 0, ...style, cursor: disabled ? 'not-allowed' : 'default', background: disabled ? 'var(--gray-50)' : 'white' }}
                     required={required}
                     disabled={disabled}
                 >
@@ -86,10 +86,10 @@ export default function ArmateurSelect({ value, onChange, name = 'armateur', sty
                         onClick={() => setShowAdd(!showAdd)}
                         title="Ajouter un armateur"
                         style={{
-                            background: showAdd ? '#64748b' : 'var(--gradient-primary, linear-gradient(135deg, #4f46e5, #7c3aed))',
+                            background: showAdd ? 'var(--gray-500)' : 'var(--gradient-primary, linear-gradient(135deg, var(--brand-700), var(--brand-700)))',
                             color: 'white',
                             border: 'none',
-                            borderRadius: '6px',
+                            borderRadius: 'var(--radius-control)',
                             width: 38,
                             height: 'auto', // Match select height
                             display: 'flex',
@@ -97,7 +97,7 @@ export default function ArmateurSelect({ value, onChange, name = 'armateur', sty
                             justifyContent: 'center',
                             cursor: 'pointer',
                             flexShrink: 0,
-                            boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
+                            boxShadow: 'var(--shadow-card)',
                         }}
                     >
                         <Plus size={20} />
@@ -109,9 +109,9 @@ export default function ArmateurSelect({ value, onChange, name = 'armateur', sty
                 <div style={{
                     position: 'absolute', top: '100%', left: 0, right: 0,
                     marginTop: '0.4rem', padding: '0.75rem',
-                    background: 'white', borderRadius: '8px',
-                    boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
-                    border: '1px solid #e2e8f0', zIndex: 50,
+                    background: 'white', borderRadius: 'var(--radius-control)',
+                    boxShadow: 'var(--shadow-overlay)',
+                    border: '1px solid var(--gray-200)', zIndex: 50,
                 }}>
                     <div style={{ display: 'flex', gap: '0.4rem' }}>
                         <input
@@ -119,7 +119,7 @@ export default function ArmateurSelect({ value, onChange, name = 'armateur', sty
                             value={newNom}
                             onChange={(e) => setNewNom(e.target.value.toUpperCase())}
                             placeholder="Nom du nouvel armateur"
-                            style={{ flex: 1, fontSize: '0.85rem', padding: '0.4rem 0.6rem' }}
+                            style={{ flex: 1, fontSize: 'var(--fs-sm)', padding: '0.4rem 0.6rem' }}
                             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAdd())}
                             autoFocus
                         />
@@ -128,16 +128,16 @@ export default function ArmateurSelect({ value, onChange, name = 'armateur', sty
                             onClick={handleAdd}
                             disabled={adding}
                             style={{
-                                background: '#10b981', color: 'white', border: 'none',
-                                borderRadius: '6px', padding: '0.4rem 0.75rem',
-                                fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer',
+                                background: 'var(--success)', color: 'white', border: 'none',
+                                borderRadius: 'var(--radius-control)', padding: '0.4rem 0.75rem',
+                                fontWeight: 700, fontSize: 'var(--fs-sm)', cursor: 'pointer',
                                 whiteSpace: 'nowrap',
                             }}
                         >
                             {adding ? '...' : 'Ajouter'}
                         </button>
                     </div>
-                    {error && <p style={{ color: '#ef4444', fontSize: '0.75rem', margin: '0.3rem 0 0 0' }}>{error}</p>}
+                    {error && <p style={{ color: 'var(--danger)', fontSize: 'var(--fs-xs)', margin: '0.3rem 0 0 0' }}>{error}</p>}
                 </div>
             )}
         </div>

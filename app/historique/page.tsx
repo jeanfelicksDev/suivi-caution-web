@@ -10,6 +10,9 @@ import PartenaireSelect from '@/app/components/PartenaireSelect';
 import PartenaireModal from '@/app/components/PartenaireModal';
 import ComptaReport from '@/app/components/ComptaReport';
 import * as XLSX from 'xlsx';
+import { Badge } from '@/app/components/ui/Badge';
+import type { BadgeTone } from '@/app/components/ui/Badge';
+import { useFeedback } from '@/app/components/ui/Toast';
 
 interface DossierRow {
     id: number;
@@ -57,22 +60,41 @@ const ETAPES = [
     { value: 'date_cloture', label: 'Clôturé sans chèque' },
 ] as const;
 
-/** Couleur badge par étape */
-const ETAPE_COLORS: Record<string, { bg: string; color: string }> = {
-    date_reception: { bg: '#e0f2fe', color: '#0369a1' },
-    date_transmission_ligne: { bg: '#fef9c3', color: '#854d0e' },
-    date_mise_litige: { bg: '#fee2e2', color: '#b91c1c' },
-    date_trans_sce_detention: { bg: '#fecdd3', color: '#be123c' },
-    date_mise_avoir: { bg: '#fce7f3', color: '#be185d' },
-    date_trans_rec: { bg: '#ffedd5', color: '#c2410c' },
-    date_suspendu: { bg: '#fee2e2', color: '#dc2626' },
-    date_1er_signature: { bg: '#dbeafe', color: '#1d4ed8' },
-    date_2e_signature: { bg: '#dcfce7', color: '#15803d' },
-    date_piece_caisse: { bg: '#ede9fe', color: '#6d28d9' },
-    date_transmission_compta: { bg: '#f0fdf4', color: '#15803d' },
-    date_cheque: { bg: '#ecfdf5', color: '#047857' },
-    date_cloture: { bg: '#f1f5f9', color: '#475569' },
+/**
+ * Ton du badge par étape — la couleur porte un sens :
+ * brand = circuit normal, warning = à surveiller, danger = bloquant,
+ * success = chèque émis, neutral = reçu ou clôturé sans suite.
+ */
+const ETAPE_TONES: Record<string, BadgeTone> = {
+    date_reception: 'neutral',
+    date_transmission_ligne: 'brand',
+    date_mise_litige: 'warning',
+    date_trans_sce_detention: 'warning',
+    date_mise_avoir: 'brand',
+    date_trans_rec: 'warning',
+    date_suspendu: 'danger',
+    date_1er_signature: 'brand',
+    date_2e_signature: 'brand',
+    date_piece_caisse: 'brand',
+    date_transmission_compta: 'brand',
+    date_cheque: 'success',
+    date_cloture: 'neutral',
 };
+
+/** Couleurs (tokens) associées à un ton, pour les éléments qui ne sont pas des badges. */
+const TONE_COLORS: Record<BadgeTone, { bg: string; color: string }> = {
+    neutral: { bg: 'var(--gray-100)', color: 'var(--gray-600)' },
+    brand: { bg: 'var(--accent-bg)', color: 'var(--accent)' },
+    success: { bg: 'var(--success-bg)', color: 'var(--success-fg)' },
+    warning: { bg: 'var(--warning-bg)', color: 'var(--warning-fg)' },
+    danger: { bg: 'var(--danger-bg)', color: 'var(--danger-fg)' },
+    info: { bg: 'var(--info-bg)', color: 'var(--info-fg)' },
+};
+
+function getEtapeColors(etape: string): { bg: string; color: string } | undefined {
+    const tone = ETAPE_TONES[etape];
+    return tone ? TONE_COLORS[tone] : undefined;
+}
 
 /** Détermine l'étape courante d'un dossier côté client (pour affichage badge) */
 const ETAPE_SEQUENCE = [
@@ -124,6 +146,7 @@ const emptyFilters = {
 
 /* ── Page ─────────────────────────────────────────────────────────── */
 export default function HistoriquePage() {
+    const { notify } = useFeedback();
     // Chargement initial depuis sessionStorage
     const initFilters = (): typeof emptyFilters => {
         if (typeof window === 'undefined') return emptyFilters;
@@ -252,13 +275,13 @@ export default function HistoriquePage() {
                 {/* En-tête */}
                 <header style={{ marginBottom: '1rem' }}>
                     <h1 style={{
-                        fontSize: '1.8rem', marginBottom: '0.2rem',
+                        fontSize: 'var(--fs-xl)', marginBottom: '0.2rem',
                         background: 'linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%)',
                         WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
                     }}>
                         Historique des Dossiers
                     </h1>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+                    <p style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-base)' }}>
                         Filtrez et consultez tous les dossiers de caution enregistrés.
                     </p>
                 </header>
@@ -319,7 +342,7 @@ export default function HistoriquePage() {
                                     onBlur={(e) => !filters.dateFrom && (e.target.type = "text")}
                                     placeholder="JJ/MM/AAAA"
                                     className={filters.dateFrom ? 'has-value' : ''}
-                                    style={{ borderRadius: '8px' }} />
+                                    style={{ borderRadius: 'var(--radius-control)' }} />
                             </div>
                             <div>
                                 <label>Au :</label>
@@ -328,7 +351,7 @@ export default function HistoriquePage() {
                                     onBlur={(e) => !filters.dateTo && (e.target.type = "text")}
                                     placeholder="JJ/MM/AAAA"
                                     className={filters.dateTo ? 'has-value' : ''}
-                                    style={{ borderRadius: '8px' }} />
+                                    style={{ borderRadius: 'var(--radius-control)' }} />
                             </div>
 
                             {/* Combobox Armateur */}
@@ -341,8 +364,8 @@ export default function HistoriquePage() {
                                     style={{
                                         width: '100%',
                                         fontWeight: filters.armateur ? 700 : 400,
-                                        background: filters.armateur ? '#eff6ff' : 'white',
-                                        color: filters.armateur ? '#1d4ed8' : 'inherit',
+                                        background: filters.armateur ? 'var(--brand-50)' : 'white',
+                                        color: filters.armateur ? 'var(--brand-600)' : 'inherit',
                                     }}
                                 />
                             </div>
@@ -354,10 +377,10 @@ export default function HistoriquePage() {
                                     style={{
                                         width: '100%',
                                         background: filters.etape
-                                            ? (ETAPE_COLORS[filters.etape]?.bg || 'white')
+                                            ? (getEtapeColors(filters.etape)?.bg || 'white')
                                             : 'white',
                                         color: filters.etape
-                                            ? (ETAPE_COLORS[filters.etape]?.color || 'inherit')
+                                            ? (getEtapeColors(filters.etape)?.color || 'inherit')
                                             : 'inherit',
                                         fontWeight: filters.etape ? 700 : 400,
                                     }}>
@@ -385,7 +408,7 @@ export default function HistoriquePage() {
                     </form>
 
                     {error && (
-                        <p style={{ color: '#ef4444', marginTop: '0.5rem', fontSize: '0.85rem', fontWeight: 600 }}>
+                        <p style={{ color: 'var(--danger)', marginTop: '0.5rem', fontSize: 'var(--fs-sm)', fontWeight: 600 }}>
                             ⚠ {error}
                         </p>
                     )}
@@ -408,87 +431,61 @@ export default function HistoriquePage() {
                                 borderBottom: '1px solid var(--border)',
                                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                             }}>
-                                <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                                <span style={{ fontWeight: 700, fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
                                     {rows.length} dossier{rows.length > 1 ? 's' : ''} trouvé{rows.length > 1 ? 's' : ''}
                                     {etapeLabel && filters.etape && (
-                                        <span style={{
-                                            marginLeft: '0.75rem', padding: '0.15rem 0.6rem',
-                                            borderRadius: '4px', fontSize: '0.78rem',
-                                            background: ETAPE_COLORS[filters.etape]?.bg || '#f1f5f9',
-                                            color: ETAPE_COLORS[filters.etape]?.color || '#475569',
-                                        }}>
+                                        <Badge tone={ETAPE_TONES[filters.etape] ?? 'neutral'} style={{ marginLeft: 'var(--space-3)' }}>
                                             {etapeLabel}
-                                        </span>
+                                        </Badge>
                                     )}
                                 </span>
                             </div>
 
                             <div style={{ overflowX: 'auto' }}>
-                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+                                <table className="data-table">
                                     <thead>
-                                        <tr style={{ background: 'var(--primary)', color: 'white' }}>
-                                            {['Date Réception', 'N° Facture', 'N° BL', 'Montant Caution', 'Armateur', 'Client', 'Transitaire', 'Étape courante', ''].map(h => (
-                                                <th key={h} style={{
-                                                    padding: '0.7rem 0.5rem', textAlign: 'left',
-                                                    fontWeight: 700, fontSize: '0.75rem', textTransform: 'uppercase',
-                                                    letterSpacing: '0.05em', whiteSpace: 'nowrap',
-                                                }}>{h}</th>
-                                            ))}
+                                        <tr>
+                                            <th scope="col">Date réception</th>
+                                            <th scope="col">N° facture</th>
+                                            <th scope="col">N° BL</th>
+                                            <th scope="col" className="num">Montant caution</th>
+                                            <th scope="col">Armateur</th>
+                                            <th scope="col">Client</th>
+                                            <th scope="col">Transitaire</th>
+                                            <th scope="col">Étape courante</th>
+                                            <th scope="col"><span className="sr-only">Actions</span></th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {rows.map((row, i) => {
+                                        {rows.map((row) => {
                                             const etape = getEtapeCourante(row);
-                                            const colors = ETAPE_COLORS[etape.value] || { bg: '#f1f5f9', color: '#475569' };
-                                            const bgRow = i % 2 === 0 ? 'white' : 'var(--primary-light)';
+                                            const dossierHref = `/?facture=${row.num_facture_caution}`;
                                             return (
-                                                <tr key={row.id}
-                                                    style={{ background: bgRow, transition: 'background 0.15s' }}
-                                                    onMouseEnter={e => (e.currentTarget.style.background = '#e0f2fe')}
-                                                    onMouseLeave={e => (e.currentTarget.style.background = bgRow)}
-                                                >
-                                                    <td style={{ padding: '0.55rem 0.5rem', whiteSpace: 'nowrap' }}>
+                                                <tr key={row.id}>
+                                                    <td className="tabular" style={{ whiteSpace: 'nowrap' }}>
                                                         {row.date_reception ? new Date(row.date_reception).toLocaleDateString('fr-FR') : '—'}
                                                     </td>
-                                                    <td style={{ padding: '0.55rem 0.5rem', fontWeight: 700, color: 'var(--accent)' }}>
-                                                        {row.num_facture_caution || '—'}
-                                                    </td>
-                                                    <td style={{ padding: '0.55rem 0.5rem' }}>{row.num_bl || '—'}</td>
-                                                    <td style={{ padding: '0.55rem 0.5rem', fontWeight: 600 }}>{fmt(row.montant_caution)}</td>
-                                                    <td style={{ padding: '0.55rem 0.5rem' }}>{row.armateur || '—'}</td>
-                                                    <td style={{ padding: '0.55rem 0.5rem', maxWidth: '150px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.client_nom || ''}>{row.client_nom || '—'}</td>
-                                                    <td style={{ padding: '0.55rem 0.5rem', maxWidth: '150px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.transitaire_nom || ''}>{row.transitaire_nom || '—'}</td>
-                                                    <td style={{ padding: '0.55rem 0.5rem' }}>
-                                                        {etape.value ? (
-                                                            <span style={{
-                                                                display: 'inline-block',
-                                                                padding: '0.2rem 0.55rem',
-                                                                borderRadius: '4px',
-                                                                fontSize: '0.75rem',
-                                                                fontWeight: 700,
-                                                                background: colors.bg,
-                                                                color: colors.color,
-                                                                whiteSpace: 'nowrap',
-                                                            }}>
-                                                                {etape.label}
-                                                            </span>
+                                                    <td style={{ whiteSpace: 'nowrap' }}>
+                                                        {row.num_facture_caution ? (
+                                                            <Link href={dossierHref} style={{ fontWeight: 600, color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>
+                                                                {row.num_facture_caution}
+                                                            </Link>
                                                         ) : '—'}
                                                     </td>
-                                                    <td style={{ padding: '0.55rem 0.5rem', textAlign: 'right' }}>
-                                                        <div style={{ display: 'flex', gap: '0.35rem', justifyContent: 'flex-end' }}>
-                                                            <Link href={`/?facture=${row.num_facture_caution}`}
-                                                                title="Ouvrir le dossier"
-                                                                style={{
-                                                                    display: 'inline-flex', alignItems: 'center',
-                                                                    fontSize: '0.75rem', fontWeight: 700, color: 'var(--accent)',
-                                                                    textDecoration: 'none', padding: '0.25rem 0.45rem',
-                                                                    border: '1px solid var(--border)', borderRadius: '4px',
-                                                                    background: 'white',
-                                                                }}>
-                                                                <FileText size={14} />
-                                                            </Link>
-
-                                                        </div>
+                                                    <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>{row.num_bl || '—'}</td>
+                                                    <td className="num" style={{ fontWeight: 600 }}>{fmt(row.montant_caution)}</td>
+                                                    <td>{row.armateur || '—'}</td>
+                                                    <td style={{ maxWidth: '180px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.client_nom || ''}>{row.client_nom || '—'}</td>
+                                                    <td style={{ maxWidth: '180px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={row.transitaire_nom || ''}>{row.transitaire_nom || '—'}</td>
+                                                    <td>
+                                                        {etape.value
+                                                            ? <Badge tone={ETAPE_TONES[etape.value] ?? 'neutral'}>{etape.label}</Badge>
+                                                            : '—'}
+                                                    </td>
+                                                    <td style={{ textAlign: 'right' }}>
+                                                        <Link href={dossierHref} title="Ouvrir le dossier" aria-label={`Ouvrir le dossier ${row.num_facture_caution ?? ''}`} className="btn btn-ghost btn-sm btn-icon" style={{ width: '30px' }}>
+                                                            <FileText size={14} />
+                                                        </Link>
                                                     </td>
                                                 </tr>
                                             );
@@ -500,7 +497,7 @@ export default function HistoriquePage() {
                             {/* Boutons d'action en dessous de la liste */}
                             <div style={{ 
                                 padding: '1.5rem', borderTop: '1px solid var(--border)',
-                                display: 'flex', justifyContent: 'center', gap: '1rem', background: '#f8fafc'
+                                display: 'flex', justifyContent: 'center', gap: '1rem', background: 'var(--gray-50)'
                             }}>
                                 {/* Export Excel (Toujours visible si résultats) */}
                                 <button 
@@ -508,10 +505,10 @@ export default function HistoriquePage() {
                                     onClick={handleExportExcel}
                                     className="btn btn-secondary"
                                     style={{ 
-                                        background: '#16a34a', color: 'white', border: 'none',
+                                        background: 'var(--success)', color: 'white', border: 'none',
                                         display: 'flex', alignItems: 'center', gap: '0.6rem',
-                                        padding: '0.75rem 2rem', borderRadius: '8px', fontWeight: 800,
-                                        boxShadow: '0 4px 12px rgba(22, 163, 74, 0.2)',
+                                        padding: '0.75rem 2rem', borderRadius: 'var(--radius-control)', fontWeight: 700,
+                                        boxShadow: 'var(--shadow-card)',
                                         transition: 'transform 0.2s'
                                     }}
                                     onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
@@ -526,17 +523,17 @@ export default function HistoriquePage() {
                                         type="button" 
                                         onClick={() => {
                                             if (!filters.dateFrom || !filters.dateTo) {
-                                                alert("Veuillez renseigner une période (De / Au) pour générer le rapport PDF.");
+                                                notify('warning', 'Renseignez une période (du / au) pour générer le rapport PDF.');
                                                 return;
                                             }
                                             setShowComptaReport(true);
                                         }}
                                         className="btn btn-secondary"
                                         style={{ 
-                                            background: '#f97316', color: 'white', border: 'none',
+                                            background: 'var(--warning)', color: 'white', border: 'none',
                                             display: 'flex', alignItems: 'center', gap: '0.6rem',
-                                            padding: '0.75rem 2rem', borderRadius: '8px', fontWeight: 800,
-                                            boxShadow: '0 4px 12px rgba(249, 115, 22, 0.2)',
+                                            padding: '0.75rem 2rem', borderRadius: 'var(--radius-control)', fontWeight: 700,
+                                            boxShadow: 'var(--shadow-card)',
                                             transition: 'transform 0.2s', margin: '0 5px'
                                         }}
                                         onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
@@ -552,17 +549,17 @@ export default function HistoriquePage() {
                                         type="button" 
                                         onClick={() => {
                                             if (!filters.dateFrom || !filters.dateTo) {
-                                                alert("Veuillez renseigner une période (De / Au) pour générer le rapport PDF.");
+                                                notify('warning', 'Renseignez une période (du / au) pour générer le rapport PDF.');
                                                 return;
                                             }
                                             setShowTransmissionReport(true);
                                         }}
                                         className="btn btn-secondary"
                                         style={{ 
-                                            background: '#1e293b', color: 'white', border: 'none',
+                                            background: 'var(--gray-800)', color: 'white', border: 'none',
                                             display: 'flex', alignItems: 'center', gap: '0.6rem',
-                                            padding: '0.75rem 2rem', borderRadius: '8px', fontWeight: 800,
-                                            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                                            padding: '0.75rem 2rem', borderRadius: 'var(--radius-control)', fontWeight: 700,
+                                            boxShadow: 'var(--shadow-card)',
                                             transition: 'transform 0.2s'
                                         }}
                                         onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}

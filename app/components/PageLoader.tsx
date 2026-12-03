@@ -63,14 +63,13 @@ export default function PageLoader() {
             right: 0,
             height: '3px',
             zIndex: 99999,
-            background: 'rgba(79, 70, 229, 0.1)',
+            background: 'transparent',
         }}>
             <div style={{
                 height: '100%',
                 width: `${progress}%`,
-                background: 'linear-gradient(90deg, #4f46e5, #7c3aed, #a78bfa)',
+                background: 'var(--brand-500)',
                 transition: progress === 100 ? 'width 0.2s ease-out' : 'width 0.3s ease',
-                boxShadow: '0 0 12px rgba(124, 58, 237, 0.8)',
                 borderRadius: '0 2px 2px 0',
             }} />
         </div>

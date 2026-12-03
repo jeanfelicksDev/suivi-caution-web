@@ -53,7 +53,7 @@ export default function PartenaireSelect({
                 width: '100%', 
                 padding: '0.6rem',
                 border: '1px solid var(--border)',
-                borderRadius: '8px',
+                borderRadius: 'var(--radius-control)',
                 background: 'white',
                 color: 'var(--text)',
                 fontWeight: value ? 700 : 400

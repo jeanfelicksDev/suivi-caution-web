@@ -112,7 +112,7 @@ export default function PartenaireCombobox({
                     }}
                     onFocus={() => !disabled && setOpen(true)}
                     placeholder={placeholder}
-                    style={{ width: '100%', paddingRight: '45px', cursor: disabled ? 'not-allowed' : 'text', background: disabled ? '#f8fafc' : 'white' }}
+                    style={{ width: '100%', paddingRight: '45px', cursor: disabled ? 'not-allowed' : 'text', background: disabled ? 'var(--gray-50)' : 'white' }}
                     required={required}
                     disabled={disabled}
                 />
@@ -122,7 +122,7 @@ export default function PartenaireCombobox({
                             <button
                                 type="button"
                                 onClick={() => setOpen(!open)}
-                                style={{ background: 'none', border: 'none', padding: '4px', cursor: 'pointer', color: '#94a3b8' }}
+                                style={{ background: 'none', border: 'none', padding: '4px', cursor: 'pointer', color: 'var(--gray-400)' }}
                             >
                                 <ChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
                             </button>
@@ -169,32 +169,32 @@ export default function PartenaireCombobox({
             {open && (
                 <div style={{
                     position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 1000,
-                    background: 'white', borderRadius: '8px', marginTop: '4px',
-                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)',
-                    border: '1px solid #e2e8f0', maxHeight: '250px', overflowY: 'auto'
+                    background: 'white', borderRadius: 'var(--radius-control)', marginTop: '4px',
+                    boxShadow: 'var(--shadow-overlay)',
+                    border: '1px solid var(--gray-200)', maxHeight: '250px', overflowY: 'auto'
                 }}>
-                    {loading && <div style={{ padding: '8px 12px', fontSize: '0.75rem', color: '#94a3b8' }}>Recherche...</div>}
+                    {loading && <div style={{ padding: '8px 12px', fontSize: 'var(--fs-xs)', color: 'var(--gray-400)' }}>Recherche...</div>}
                     {!loading && options.length === 0 && (
-                        <div style={{ padding: '8px 12px', fontSize: '0.75rem', color: '#94a3b8' }}>Aucun résultat</div>
+                        <div style={{ padding: '8px 12px', fontSize: 'var(--fs-xs)', color: 'var(--gray-400)' }}>Aucun résultat</div>
                     )}
                     {options.map((p) => (
                         <div
                             key={p.id_partenaire}
                             onClick={() => handleSelect(p)}
                             style={{
-                                padding: '8px 12px', cursor: 'pointer', fontSize: '0.85rem',
+                                padding: '8px 12px', cursor: 'pointer', fontSize: 'var(--fs-sm)',
                                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                                background: query === p.nom_partenaire ? '#f1f5f9' : 'transparent',
-                                borderBottom: '1px solid #f1f5f9'
+                                background: query === p.nom_partenaire ? 'var(--gray-100)' : 'transparent',
+                                borderBottom: '1px solid var(--gray-100)'
                             }}
-                            onMouseEnter={(e) => e.currentTarget.style.background = '#f8fafc'}
-                            onMouseLeave={(e) => e.currentTarget.style.background = query === p.nom_partenaire ? '#f1f5f9' : 'transparent'}
+                            onMouseEnter={(e) => e.currentTarget.style.background = 'var(--gray-50)'}
+                            onMouseLeave={(e) => e.currentTarget.style.background = query === p.nom_partenaire ? 'var(--gray-100)' : 'transparent'}
                         >
                             <div>
                                 <div style={{ fontWeight: 600 }}>{p.nom_partenaire}</div>
-                                {p.num_fne && <div style={{ fontSize: '0.7rem', color: '#64748b' }}>FNE: {p.num_fne}</div>}
+                                {p.num_fne && <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--gray-500)' }}>FNE: {p.num_fne}</div>}
                             </div>
-                            {query === p.nom_partenaire && <Check size={14} color="#10b981" />}
+                            {query === p.nom_partenaire && <Check size={14} color="var(--success)" />}
                         </div>
                     ))}
                 </div>

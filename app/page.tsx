@@ -18,6 +18,8 @@ import PartenaireCombobox from '@/app/components/PartenaireCombobox';
 import PartenaireModal from '@/app/components/PartenaireModal';
 import FormattedNumberInput from '@/app/components/FormattedNumberInput';
 import { useAuth } from '@/app/components/AuthProvider';
+import { useFeedback } from '@/app/components/ui/Toast';
+import { formatNumber } from '@/app/lib/format';
 
 interface Dossier {
   id?: number;
@@ -175,8 +177,8 @@ function NewDossierModal({
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem'
     }}>
       <div style={{
-        background: 'white', borderRadius: '1.25rem', width: '100%', maxWidth: '680px',
-        boxShadow: '0 25px 60px -10px rgba(0,0,0,0.3)',
+        background: 'white', borderRadius: 'var(--radius-card)', width: '100%', maxWidth: '680px',
+        boxShadow: 'var(--shadow-overlay)',
         border: '2px solid var(--accent)',
         maxHeight: '90vh', overflowY: 'auto'
       }}>
@@ -189,10 +191,10 @@ function NewDossierModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <FilePlus size={22} color="white" />
             <div>
-              <h2 style={{ margin: 0, color: 'white', fontSize: '1.1rem', fontWeight: 700 }}>
+              <h2 style={{ margin: 0, color: 'white', fontSize: 'var(--fs-md)', fontWeight: 700 }}>
                 Nouveau Dossier
               </h2>
-              <p style={{ margin: 0, color: 'rgba(255,255,255,0.75)', fontSize: '0.8rem' }}>
+              <p style={{ margin: 0, color: 'rgba(255,255,255,0.75)', fontSize: 'var(--fs-sm)' }}>
                 {numFacture} — Numéro non trouvé dans la base
               </p>
             </div>
@@ -208,18 +210,18 @@ function NewDossierModal({
 
         <form onSubmit={handleSubmit} style={{ padding: '1.5rem' }}>
           {error && (
-            <div style={{ background: '#fef2f2', border: '1px solid #fee2e2', borderRadius: 'var(--radius-md)', color: '#dc2626', padding: '0.75rem 1rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem' }}>
+            <div style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-bg)', borderRadius: 'var(--radius-md)', color: 'var(--danger)', padding: '0.75rem 1rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: 'var(--fs-base)' }}>
               <AlertTriangle size={16} /> {error}
             </div>
           )}
 
-          <ModalSection title="PRISE EN COMPTE DE LA DEMANDE DE REMBOURSEMENT" accentColor="#0284c7">
+          <ModalSection title="PRISE EN COMPTE DE LA DEMANDE DE REMBOURSEMENT">
             <div className="grid grid-cols-2">
               <Field label="Type Remboursement *">
-                <input type="text" name="type_remboursement" value="CAUTION" readOnly style={{ fontWeight: 700, background: '#f1f5f9' }} />
+                <input type="text" name="type_remboursement" value="CAUTION" readOnly style={{ fontWeight: 700, background: 'var(--gray-100)' }} />
               </Field>
               <Field label="N° Facture Caution">
-                <input type="text" name="num_facture_caution" value={form.num_facture_caution || ''} onChange={handleChange} style={{ fontWeight: 700, background: '#f1f5f9' }} readOnly />
+                <input type="text" name="num_facture_caution" value={form.num_facture_caution || ''} onChange={handleChange} style={{ fontWeight: 700, background: 'var(--gray-100)' }} readOnly />
               </Field>
               <Field label="Date de Facture *">
                 <input type={form.date_facture ? "date" : "text"} name="date_facture" value={form.date_facture || ''} onChange={handleChange} 
@@ -302,11 +304,11 @@ function NewDossierModal({
             </div>
           </ModalSection>
 
-          <ModalSection title="NOTIFICATION PAR EMAIL" accentColor="#7c3aed">
+          <ModalSection title="NOTIFICATION PAR EMAIL">
             <div style={{ position: 'relative' }}>
-              <label style={{ display: 'block', fontWeight: 700, fontSize: '0.72rem', color: '#0f172a', marginBottom: '0.15rem' }}>Email de notification (optionnel)</label>
+              <label style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-xs)', color: 'var(--gray-900)', marginBottom: '0.15rem' }}>Email de notification (optionnel)</label>
               <div style={{ position: 'relative' }}>
-                <Mail size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: emailAutoFilled ? '#7c3aed' : '#94a3b8', transition: 'color 0.3s' }} />
+                <Mail size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: emailAutoFilled ? 'var(--brand-700)' : 'var(--gray-400)', transition: 'color 0.3s' }} />
                 <input
                   type="email"
                   value={notificationEmail}
@@ -314,19 +316,19 @@ function NewDossierModal({
                   placeholder="ex: client@email.com"
                   style={{
                     paddingLeft: '2.5rem',
-                    borderColor: emailAutoFilled ? '#7c3aed' : undefined,
-                    boxShadow: emailAutoFilled ? '0 0 0 3px rgba(124, 58, 237, 0.15)' : undefined,
+                    borderColor: emailAutoFilled ? 'var(--brand-700)' : undefined,
+                    boxShadow: emailAutoFilled ? 'var(--focus-ring)' : undefined,
                     transition: 'border-color 0.3s, box-shadow 0.3s'
                   }}
                   disabled={!canWrite}
                 />
               </div>
               {emailAutoFilled ? (
-                <p style={{ fontSize: '0.75rem', color: '#7c3aed', marginTop: '0.3rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--brand-700)', marginTop: '0.3rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                   <CheckCircle2 size={13} /> Email récupéré automatiquement depuis la fiche partenaire.
                 </p>
               ) : (
-                <p style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '0.3rem' }}>
+                <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--gray-400)', marginTop: '0.3rem' }}>
                   Si renseigné, un email récapitulatif sera envoyé à cette adresse lors de la création.
                 </p>
               )}
@@ -334,11 +336,11 @@ function NewDossierModal({
           </ModalSection>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border)' }}>
-            <button type="button" className="btn btn-secondary" onClick={onClose} style={{ padding: '0.4rem 1rem', fontSize: '0.9rem' }}>
+            <button type="button" className="btn btn-secondary" onClick={onClose} style={{ padding: '0.4rem 1rem', fontSize: 'var(--fs-base)' }}>
               <X size={15} style={{ marginRight: '0.4rem' }} /> Annuler
             </button>
             {canWrite && (
-              <button type="submit" className="btn btn-primary" disabled={saving} style={{ padding: '0.4rem 1rem', fontSize: '0.9rem' }}>
+              <button type="submit" className="btn btn-primary" disabled={saving} style={{ padding: '0.4rem 1rem', fontSize: 'var(--fs-base)' }}>
                 <Save size={15} style={{ marginRight: '0.4rem' }} />
                 {saving ? 'Création...' : 'Créer le dossier'}
               </button>
@@ -386,7 +388,7 @@ function HomePageInternal() {
   } | null>(initSearchResult);
   const [showModal, setShowModal] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const { notify, confirm: confirmAction } = useFeedback();
   const [formData, setFormData] = useState<Dossier>(initFormData);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -473,10 +475,7 @@ function HomePageInternal() {
     }
   };
 
-  const showNotif = (type: 'success' | 'error', message: string) => {
-    setNotification({ type, message });
-    setTimeout(() => setNotification(null), 5000);
-  };
+  const showNotif = (type: 'success' | 'error', message: string) => notify(type, message);
 
   const doSearch = async (e?: React.FormEvent | string) => {
     let searchFacture = numFacture;
@@ -555,7 +554,6 @@ function HomePageInternal() {
     }
 
     setSaving(true);
-    setNotification(null);
     try {
       const res = await fetch(`/api/dossier/${formData.num_facture_caution}`, {
         method: 'PATCH',
@@ -577,7 +575,13 @@ function HomePageInternal() {
   };
 
   const doDelete = async () => {
-    if (!confirm('Supprimer ce dossier définitivement ?')) return;
+    const accepted = await confirmAction({
+      title: `Supprimer le dossier ${formData.num_facture_caution} ?`,
+      message: 'Le dossier et ses données seront définitivement supprimés. Cette action est irréversible.',
+      confirmLabel: 'Supprimer',
+      isDestructive: true,
+    });
+    if (!accepted) return;
     setDeleting(true);
     try {
       const res = await fetch(`/api/dossier/${formData.num_facture_caution}`, { 
@@ -597,22 +601,6 @@ function HomePageInternal() {
   return (
     <div className="container" style={{ position: 'relative', minHeight: '100vh', padding: 0, maxWidth: 'none' }}>
       
-      {notification && (
-        <div style={{
-          position: 'fixed', top: '2rem', right: '2rem', zIndex: 2000,
-          background: notification.type === 'success' ? '#10b981' : '#ef4444',
-          color: 'white', padding: '1rem 1.5rem', borderRadius: 'var(--radius-md)',
-          display: 'flex', alignItems: 'center', gap: '0.75rem', fontWeight: 600,
-          boxShadow: 'var(--shadow-lg)', maxWidth: '420px'
-        }}>
-          {notification.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-          {notification.message}
-          <button onClick={() => setNotification(null)} style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', marginLeft: 'auto' }}>
-            <X size={14} />
-          </button>
-        </div>
-      )}
-
       {showModal && (
         <NewDossierModal
           numFacture={numFacture}
@@ -627,185 +615,141 @@ function HomePageInternal() {
         />
       )}
 
-      <main style={{ flex: 1, padding: '1rem 2rem' }}>
-        
-        {/* Barre de recherche (Toujours visible au sommet) */}
+      <main style={{ flex: 1, padding: '0 var(--space-8) var(--space-8)' }}>
+
+        {/* Barre de recherche (toujours visible au sommet) */}
         <div style={{
           position: 'sticky', top: 0, zIndex: 100,
-          background: 'var(--background)',
-          padding: '1rem 0 1.5rem 0',
+          background: 'var(--surface-page)',
+          padding: 'var(--space-4) 0 var(--space-3)',
+          display: 'flex', flexDirection: 'column', gap: 'var(--space-3)',
         }}>
-          <section className="card" style={{
-            maxWidth: '650px', margin: '0 auto',
-            padding: '1rem 1.25rem',
-            borderTop: `4px solid var(--accent)`,
-            boxShadow: 'var(--shadow-lg)',
-            borderRadius: '16px'
-          }}>
-            <form onSubmit={(e) => { e.preventDefault(); doSearch(); }} style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-              <div style={{ flex: 1, position: 'relative' }}>
-                <Search size={18} style={{ position: 'absolute', left: '0.8rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+          <section className="card" style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: 'var(--space-3) var(--space-4)' }}>
+            <form onSubmit={(e) => { e.preventDefault(); doSearch(); }} style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }} role="search">
+              <div style={{ flex: 1, position: 'relative', maxWidth: '420px' }}>
+                <Search size={16} aria-hidden="true" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="text"
-                  placeholder="N° DE FACTURE (ex: FI01202158)..."
+                  aria-label="Numéro de facture"
+                  placeholder="N° de facture (ex : FI01202158)"
                   value={numFacture}
                   onChange={e => setNumFacture(e.target.value.toUpperCase())}
-                  style={{ 
-                    paddingLeft: '2.5rem', 
-                    fontSize: '1.1rem', 
-                    fontWeight: 700,
-                    color: '#0f172a',
-                    textTransform: 'uppercase',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '8px',
-                    width: '100%',
-                    padding: '0.6rem 1rem 0.6rem 2.5rem',
-                  }}
+                  style={{ paddingLeft: '2.25rem', fontSize: 'var(--fs-md)', fontWeight: 600, fontFamily: 'var(--font-mono)' }}
                   required
                 />
               </div>
-              <button type="submit" className="btn btn-primary" disabled={loading} style={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 1.25rem' }}>
-                {loading
-                  ? <><RefreshCw size={15} style={{ animation: 'spin 1s linear infinite' }} /> ...</>
-                  : <><Search size={15} /> Vérifier</>
-                }
+              <button type="submit" className={`btn ${isExisting ? 'btn-secondary' : 'btn-primary'}`} disabled={loading}>
+                {loading ? <RefreshCw size={16} className="animate-spin" aria-hidden="true" /> : <Search size={16} aria-hidden="true" />}
+                Vérifier
               </button>
 
-              {isExisting && canWrite && (
-                <button 
-                  type="button" 
-                  className="btn btn-primary" 
-                  onClick={doSave} 
-                  disabled={saving} 
-                  style={{ 
-                    whiteSpace: 'nowrap', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    gap: '0.4rem', 
-                    padding: '0.5rem 1.25rem',
-                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                    border: 'none',
-                  }}
-                >
-                  {saving
-                    ? <><RefreshCw size={15} style={{ animation: 'spin 1s linear infinite' }} /> ...</>
-                    : <><Save size={15} /> Mettre à jour</>
-                  }
+              {searchResult && (
+                <button type="button" className="btn btn-ghost btn-icon" onClick={doReset} title="Nouvelle recherche" aria-label="Nouvelle recherche">
+                  <RotateCcw size={16} />
                 </button>
               )}
 
-              {searchResult && (
-                <button type="button" className="btn btn-secondary" onClick={doReset} title="Réinitialiser" style={{ padding: '0.5rem', minWidth: '40px' }}>
-                  <RotateCcw size={15} />
+              {isExisting && canWrite && (
+                <button type="button" className="btn btn-primary" onClick={doSave} disabled={saving} style={{ marginLeft: 'auto' }}>
+                  {saving ? <RefreshCw size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
+                  Enregistrer les modifications
                 </button>
               )}
             </form>
 
             {error && (
-              <p style={{ color: '#ef4444', marginTop: '0.5rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem' }}>
-                <AlertCircle size={14} /> {error}
+              <p role="alert" style={{ color: 'var(--danger-fg)', marginTop: 'var(--space-2)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--fs-sm)' }}>
+                <AlertCircle size={14} aria-hidden="true" /> {error}
               </p>
             )}
-
-            {isExisting && (
-              <div style={{ marginTop: '0.5rem', padding: '0.4rem 0.8rem', background: '#f0fdf4', borderRadius: '8px', color: '#16a34a', fontSize: '0.8rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <CheckCircle2 size={14} /> Dossier <strong>{formData.num_facture_caution}</strong> — Modifier ou Ajouter des données
-              </div>
-            )}
           </section>
+
+          {isExisting && (
+            <section className="dossier-header animate-fade-in" aria-label={`Dossier ${formData.num_facture_caution ?? ''}`}>
+              <div className="dossier-header-main">
+                <div style={{ minWidth: 0 }}>
+                  <div className="dossier-header-eyebrow">Dossier de caution</div>
+                  <h2 className="dossier-header-title">{formData.num_facture_caution}</h2>
+                  <p className="dossier-header-meta">
+                    {[formData.client_nom, formData.transitaire_nom, formData.armateur, formData.num_bl && `BL ${formData.num_bl}`].filter(Boolean).join(' · ') || 'Modification du dossier existant'}
+                  </p>
+                </div>
+                <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                  <div className="dossier-header-eyebrow">Montant caution</div>
+                  <div className="dossier-header-amount">
+                    {formData.montant_caution != null ? formatNumber(formData.montant_caution) : '—'}
+                    <span>FCFA</span>
+                  </div>
+                  {formData.montant_final != null && formData.montant_final !== formData.montant_caution && (
+                    <div className="dossier-header-meta tabular">
+                      Montant final : {formatNumber(formData.montant_final)} FCFA
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="dossier-header-actions">
+                {/* Option 1 : lien direct file:// (nécessite l'extension « Enable local file links ») */}
+                <a
+                  href={finalPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Ouverture standard (nécessite l'extension « Enable local file links »)"
+                  className="btn btn-sm btn-on-dark"
+                  style={{ textDecoration: 'none', opacity: formData.num_facture_caution ? 1 : 0.5, pointerEvents: formData.num_facture_caution ? 'auto' : 'none' }}
+                >
+                  <ExternalLink size={14} aria-hidden="true" /> Ouvrir le scan
+                </a>
+                {/* Option 2 : copie du chemin Windows, fonctionne sans extension */}
+                <button
+                  type="button"
+                  onClick={copierChemin}
+                  title={windowsPdfPath || 'Aucun dossier de scan configuré'}
+                  className="btn btn-sm btn-on-dark"
+                  disabled={!windowsPdfPath}
+                >
+                  <Copy size={14} aria-hidden="true" /> Copier le chemin
+                </button>
+                {canWrite && (
+                  <button type="button" onClick={doDelete} disabled={deleting} className="btn btn-sm btn-on-dark-danger">
+                    <Trash2 size={14} aria-hidden="true" /> {deleting ? 'Suppression…' : 'Supprimer'}
+                  </button>
+                )}
+                {windowsPdfPath && (
+                  <span className="dossier-header-path" title={windowsPdfPath}>
+                    Scan attendu : {windowsPdfPath}
+                  </span>
+                )}
+              </div>
+            </section>
+          )}
         </div>
+
+        {!searchResult && !loading && (
+          <section style={{ maxWidth: '560px', margin: 'var(--space-8) auto 0', textAlign: 'center', color: 'var(--text-muted)' }}>
+            <div aria-hidden="true" style={{ display: 'inline-flex', padding: 'var(--space-4)', borderRadius: '50%', background: 'var(--accent-bg)', color: 'var(--accent)', marginBottom: 'var(--space-4)' }}>
+              <FileText size={28} />
+            </div>
+            <h1 style={{ fontSize: 'var(--fs-lg)', marginBottom: 'var(--space-2)' }}>Rechercher ou créer un dossier</h1>
+            <p style={{ fontSize: 'var(--fs-base)' }}>
+              Saisissez le numéro de facture de caution. Si le dossier existe, sa fiche s&apos;ouvre ;
+              sinon{canWrite ? ' un formulaire de création vous est proposé' : ' vous en serez informé'}.
+            </p>
+          </section>
+        )}
 
         {isExisting && (
           <>
 
-            <section className="animate-fade-in card" style={{ 
-                border: '2px solid #6366f1', 
-                padding: '2rem', 
-                boxShadow: '0 10px 40px rgba(99, 102, 241, 0.12)', 
-                background: 'white',
-                maxWidth: '1200px',
-                margin: '0 auto 2rem auto'
-            }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '1rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flex: 1 }}>
-                        <div style={{ background: '#6366f1', color: 'white', padding: '0.5rem', borderRadius: '8px' }}>
-                            <FileText size={24} />
-                        </div>
-                        <div>
-                            <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800 }}>Dossier : {formData.num_facture_caution}</h2>
-                            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.85rem' }}>Modification du dossier existant</p>
-                            {windowsPdfPath && (
-                                <p style={{
-                                    margin: '0.25rem 0 0 0', color: '#64748b', fontSize: '0.72rem',
-                                    fontFamily: 'Consolas, monospace', userSelect: 'all', wordBreak: 'break-all'
-                                }}>
-                                    Scan attendu : {windowsPdfPath}
-                                </p>
-                            )}
-                        </div>
-                    </div>
-                    
-                    <div style={{ flex: 1, display: 'flex', justifyContent: 'center', gap: '0.4rem' }}>
-                        {/* Option 1: Lien Direct File:// (Nécessite Enable Local File Links) */}
-                        <a 
-                            href={finalPdfUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Ouverture standard (Nécessite extension 'Enable local file links')"
-                            style={{
-                                display: 'flex', alignItems: 'center', gap: '0.4rem',
-                                background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1', 
-                                padding: '0.6rem 0.8rem', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 700,
-                                textDecoration: 'none', cursor: 'pointer', transition: 'all 0.2s',
-                                opacity: formData.num_facture_caution ? 1 : 0.5,
-                                pointerEvents: formData.num_facture_caution ? 'auto' : 'none'
-                            }}
-                        >
-                            <ExternalLink size={16} />
-                            <span>Ouvrir</span>
-                        </a>
-
-                        {/* Option 2: Copie du chemin Windows — fonctionne sans extension */}
-                        <button
-                            type="button"
-                            onClick={copierChemin}
-                            title={windowsPdfPath || 'Aucun dossier de scan configuré'}
-                            style={{
-                                display: 'flex', alignItems: 'center', gap: '0.4rem',
-                                background: '#f1f5f9', color: '#334155', border: '1px solid #cbd5e1',
-                                padding: '0.6rem 0.8rem', borderRadius: '8px', fontSize: '0.85rem', fontWeight: 700,
-                                cursor: 'pointer', transition: 'all 0.2s',
-                                opacity: windowsPdfPath ? 1 : 0.5,
-                                pointerEvents: windowsPdfPath ? 'auto' : 'none'
-                            }}
-                        >
-                            <Copy size={16} />
-                            <span>Copier le chemin</span>
-                        </button>
-                    </div>
-
-                    <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
-                        {canWrite && (
-                            <button type="button" onClick={doDelete} disabled={deleting} style={{ 
-                                background: '#fef2f2', color: '#ef4444', border: '1px solid #fca5a5', 
-                                padding: '0.5rem 1rem', borderRadius: '8px', display: 'flex', 
-                                alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', fontWeight: 700,
-                                cursor: 'pointer', transition: 'all 0.2s'
-                            }}>
-                                <Trash2 size={16} /> {deleting ? 'Suppression...' : 'Supprimer ce dossier'}
-                            </button>
-                        )}
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1" style={{ gap: '1.5rem' }}>
-                    <Fieldset title="PRISE EN COMPTE DE LA DEMANDE DE REMBOURSEMENT" accentColor="#0284c7" bgTint="rgba(2, 132, 199, 0.02)">
+            <section className="animate-fade-in" style={{ maxWidth: '1200px', margin: '0 auto' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+                    <Fieldset title="PRISE EN COMPTE DE LA DEMANDE DE REMBOURSEMENT">
                         <div className="grid grid-cols-4">
                             <Field label="Type Remboursement">
-                                <input type="text" name="type_remboursement" value="CAUTION" readOnly style={{ fontWeight: 700, background: '#f8fafc' }} />
+                                <input type="text" name="type_remboursement" value="CAUTION" readOnly style={{ fontWeight: 700, background: 'var(--gray-50)' }} />
                             </Field>
                             <Field label="N° Facture Caution">
-                                <input type="text" value={formData.num_facture_caution || ''} style={{ fontWeight: 800, background: '#f8fafc' }} readOnly />
+                                <input type="text" value={formData.num_facture_caution || ''} style={{ fontWeight: 700, background: 'var(--gray-50)' }} readOnly />
                             </Field>
                             <Field label="Date De Facture">
                                 <input type={formData.date_facture ? "date" : "text"} name="date_facture" value={formData.date_facture || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_facture && (e.target.type = "text")} disabled={!canWrite} />
@@ -852,7 +796,7 @@ function HomePageInternal() {
                         </div>
                     </Fieldset>
 
-                    <Fieldset title="TRANSMISSION A LA LIGNE POUR TRAITEMENT" accentColor="#10b981" bgTint="rgba(16, 185, 129, 0.02)">
+                    <Fieldset title="TRANSMISSION A LA LIGNE POUR TRAITEMENT">
                         <div className="grid grid-cols-4">
                             <Field label="Date Trans. Ligne">
                                 <input type={formData.date_transmission_ligne ? "date" : "text"} name="date_transmission_ligne" value={formData.date_transmission_ligne || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_transmission_ligne && (e.target.type = "text")} disabled={!canWrite} />
@@ -863,7 +807,7 @@ function HomePageInternal() {
                         </div>
                     </Fieldset>
 
-                    <Fieldset title="FRANCHISE ET B.A.D" accentColor="#f59e0b" bgTint="rgba(245, 158, 11, 0.02)">
+                    <Fieldset title="FRANCHISE ET B.A.D">
                         <div className="grid grid-cols-6">
                             <Field label="Jours Franchise">
                                 <input type="number" name="jours_franchise" value={formData.jours_franchise ?? ''} onChange={handleChange} disabled={!canWrite} />
@@ -886,7 +830,7 @@ function HomePageInternal() {
                         </div>
                     </Fieldset>
 
-                    <Fieldset title="MISE EN LITIGE (AVEC OU SANS DETENTION)" accentColor="#ef4444" bgTint="rgba(239, 68, 68, 0.02)">
+                    <Fieldset title="MISE EN LITIGE (AVEC OU SANS DETENTION)">
                         <div className="grid grid-cols-4">
                             <Field label="Date Début Litige">
                                 <input type={formData.date_mise_litige ? "date" : "text"} name="date_mise_litige" value={formData.date_mise_litige || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_mise_litige && (e.target.type = "text")} disabled={!canWrite} />
@@ -897,11 +841,12 @@ function HomePageInternal() {
                             <Field label="Date Trans Sce Détention">
                                 <input type={formData.date_trans_sce_detention ? "date" : "text"} name="date_trans_sce_detention" value={formData.date_trans_sce_detention || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_trans_sce_detention && (e.target.type = "text")} disabled={!canWrite} />
                             </Field>
-                            <Field label="Détentions (DMDT)" labelStyle={{ justifyContent: 'center' }}>
-                                <button onClick={() => setShowDetentionModal(true)} className="btn btn-primary" style={{ width: '100%', gap: '0.5rem', background: '#1e40af' }}>
-                                    <FileText size={18} /> Détentions (DMDT) {searchResult?.counts?.detentions !== undefined && `(${searchResult.counts.detentions})`}
-                                </button>
-                            </Field>
+                            <SectionAction
+                                icon={<FileText size={16} />}
+                                label="Détentions (DMDT)"
+                                count={searchResult?.counts?.detentions}
+                                onClick={() => setShowDetentionModal(true)}
+                            />
                             <div style={{ gridColumn: 'span 4' }}>
                                 <Field label="Commentaire Sce Détention">
                                     <textarea name="commentaire_sce_detention" value={formData.commentaire_sce_detention || ''} onChange={handleChange} placeholder="..." style={{ minHeight: '60px' }} disabled={!canWrite} />
@@ -910,7 +855,7 @@ function HomePageInternal() {
                         </div>
                     </Fieldset>
 
-                    <Fieldset title="PIECE COMPTABLE (AVOIR)" accentColor="#6366f1" bgTint="rgba(99, 102, 241, 0.02)">
+                    <Fieldset title="PIECE COMPTABLE (AVOIR)">
                         <div className="grid grid-cols-4">
                             <Field label="Date Début Avoir">
                                 <input type={formData.date_mise_avoir ? "date" : "text"} name="date_mise_avoir" value={formData.date_mise_avoir || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_mise_avoir && (e.target.type = "text")} disabled={!canWrite} />
@@ -921,11 +866,11 @@ function HomePageInternal() {
                             <Field label="N° Pièce">
                                 <input type="text" name="num_avoir" value={formData.num_avoir || ''} onChange={handleChange} disabled={!canWrite} />
                             </Field>
-                            <Field label="Fiche Avoir" labelStyle={{ justifyContent: 'center' }}>
-                                <button onClick={() => setShowFicheAvoir(true)} className="btn btn-secondary" style={{ width: '100%', gap: '0.5rem', backgroundColor: '#f1f5f9', color: '#334155', borderColor: '#cbd5e1' }}>
-                                    <Printer size={18} /> Fiche Gestion Avoirs
-                                </button>
-                            </Field>
+                            <SectionAction
+                                icon={<Printer size={16} />}
+                                label="Fiche gestion avoirs"
+                                onClick={() => setShowFicheAvoir(true)}
+                            />
                             <div style={{ gridColumn: 'span 4' }}>
                                 <Field label="Commentaire Avoir">
                                     <textarea 
@@ -941,7 +886,7 @@ function HomePageInternal() {
                         </div>
                     </Fieldset>
 
-                    <Fieldset title="RECOUVREMENT" accentColor="#ea580c" bgTint="rgba(234, 88, 12, 0.02)">
+                    <Fieldset title="RECOUVREMENT">
                         <div className="grid grid-cols-5">
                             <Field label="Date Trans Rec">
                                 <input type={formData.date_trans_rec ? "date" : "text"} name="date_trans_rec" value={formData.date_trans_rec || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_trans_rec && (e.target.type = "text")} disabled={!canWrite} />
@@ -955,11 +900,12 @@ function HomePageInternal() {
                             <Field label="Date Fin Suspension">
                                 <input type={formData.date_fin_suspension ? "date" : "text"} name="date_fin_suspension" value={formData.date_fin_suspension || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_fin_suspension && (e.target.type = "text")} disabled={!canWrite} />
                             </Field>
-                            <Field label="Recouvrement" labelStyle={{ justifyContent: 'center' }}>
-                                <button onClick={() => setShowRecouvrementModal(true)} className="btn btn-primary" style={{ width: '100%', gap: '0.5rem', background: '#ea580c', borderColor: '#ea580c' }}>
-                                    <FileText size={18} /> Recouvrements {searchResult?.counts?.recouvrements !== undefined && `(${searchResult.counts.recouvrements})`}
-                                </button>
-                            </Field>
+                            <SectionAction
+                                icon={<FileText size={16} />}
+                                label="Recouvrements"
+                                count={searchResult?.counts?.recouvrements}
+                                onClick={() => setShowRecouvrementModal(true)}
+                            />
                             <div style={{ gridColumn: 'span 5' }}>
                                 <Field label="Observations Rec.">
                                     <textarea name="observ_rec" value={formData.observ_rec || ''} onChange={handleChange} placeholder="..." style={{ minHeight: '60px' }} disabled={!canWrite} />
@@ -969,7 +915,7 @@ function HomePageInternal() {
                     </Fieldset>
 
 
-                    <Fieldset title="SIGNATURE & PIECE DE CAISSE" accentColor="#4f46e5" bgTint="rgba(79, 70, 229, 0.02)">
+                    <Fieldset title="SIGNATURE & PIECE DE CAISSE">
                         <div className="grid grid-cols-3">
                             <Field label="Date Pièce Caisse">
                                 <input type={formData.date_piece_caisse ? "date" : "text"} name="date_piece_caisse" value={formData.date_piece_caisse || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_piece_caisse && (e.target.type = "text")} disabled={!canWrite} />
@@ -981,8 +927,8 @@ function HomePageInternal() {
                                 <input type={formData.date_2e_signature ? "date" : "text"} name="date_2e_signature" value={formData.date_2e_signature || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_2e_signature && (e.target.type = "text")} disabled={!canWrite} />
                             </Field>
                             <Field label="Montant Final (FCFA)">
-                                <input type="text" name="montant_final" value={formData.montant_final != null ? new Intl.NumberFormat('fr-FR').format(formData.montant_final) : '0'} readOnly 
-                                    style={{ background: '#f8fafc', color: '#1e293b', fontWeight: 800, border: '1px solid #cbd5e1' }}
+                                <input type="text" name="montant_final" value={formData.montant_final != null ? formatNumber(formData.montant_final) : '0'} readOnly 
+                                    style={{ background: 'var(--gray-50)', color: 'var(--gray-800)', fontWeight: 700, border: '1px solid var(--gray-300)' }}
                                     title="Calculé automatiquement : Caution - (Détentions + Recouvrements)" />
                             </Field>
                             <Field label="Date Retour 1ere Sig.">
@@ -994,7 +940,7 @@ function HomePageInternal() {
                         </div>
                     </Fieldset>
 
-                    <Fieldset title="TRANSMISSION COMPTA / EMISSION DE CHEQUE & CLOTURE DE DOSSIER" accentColor="#0369a1" bgTint="rgba(3, 105, 161, 0.02)">
+                    <Fieldset title="TRANSMISSION COMPTA / EMISSION DE CHEQUE & CLOTURE DE DOSSIER">
                         <div className="grid grid-cols-5">
                             <Field label="Date Trans. Compta">
                                 <input type={formData.date_transmission_compta ? "date" : "text"} name="date_transmission_compta" value={formData.date_transmission_compta || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_transmission_compta && (e.target.type = "text")} disabled={!canWrite} />
@@ -1013,21 +959,21 @@ function HomePageInternal() {
                             </Field>
                         </div>
                         <div style={{ marginTop: '1rem', borderTop: '1px solid rgba(3, 105, 161, 0.1)', paddingTop: '1rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                            <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 800, fontSize: '0.76rem', color: '#0369a1', textTransform: 'uppercase', cursor: 'pointer', letterSpacing: '0.04em' }}>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, fontSize: 'var(--fs-xs)', color: 'var(--brand-600)', textTransform: 'uppercase', cursor: 'pointer', letterSpacing: '0.04em' }}>
                                 <input 
                                     type="checkbox" 
                                     name="cloture_sans_cheque" 
                                     checked={formData.cloture_sans_cheque || false} 
                                     onChange={(e) => setFormData(prev => ({ ...prev, cloture_sans_cheque: e.target.checked }))} 
-                                    style={{ width: '16px', height: '16px', cursor: !canWrite ? 'not-allowed' : 'pointer', accentColor: '#0369a1' }}
+                                    style={{ width: '16px', height: '16px', cursor: !canWrite ? 'not-allowed' : 'pointer', accentColor: 'var(--brand-600)' }}
                                     disabled={!canWrite}
                                 />
                                 Clôturé sans chèque
                             </label>
                             
                             {formData.cloture_sans_cheque && (
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#f0f9ff', padding: '0.5rem 0.8rem', borderRadius: '6px', border: '1px solid #bae6fd' }}>
-                                    <span style={{ fontSize: '0.76rem', fontWeight: 800, color: '#0369a1', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--brand-50)', padding: '0.5rem 0.8rem', borderRadius: 'var(--radius-control)', border: '1px solid var(--brand-200)' }}>
+                                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--brand-600)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                                         Dossier clôturé à la date du
                                     </span>
                                     <input 
@@ -1035,7 +981,7 @@ function HomePageInternal() {
                                         name="dateClotureSansCheque" 
                                         value={formData.dateClotureSansCheque || ''} 
                                         onChange={handleChange} 
-                                        style={{ border: '1px solid #7dd3fc', background: 'white', padding: '0.3rem 0.5rem', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 600, color: '#0c4a6e', outline: 'none', cursor: !canWrite ? 'not-allowed' : 'text' }}
+                                        style={{ border: '1px solid var(--brand-200)', background: 'white', padding: '0.3rem 0.5rem', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--brand-800)', outline: 'none', cursor: !canWrite ? 'not-allowed' : 'text' }}
                                         disabled={!canWrite}
                                     />
                                 </div>
@@ -1086,20 +1032,20 @@ function HomeQuickStat({ label, value, icon, color, bg }: { label: string; value
       background: bg || 'rgba(255,255,255,0.1)', 
       backdropFilter: 'blur(10px)',
       padding: '1.25rem', 
-      borderRadius: '20px', 
+      borderRadius: 'var(--radius-pill)', 
       border: '1px solid rgba(255,255,255,0.15)',
       display: 'flex',
       flexDirection: 'column',
       gap: '0.5rem',
       textAlign: 'left',
-      boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)',
+      boxShadow: 'var(--shadow-card)',
       transition: 'transform 0.2s ease',
       cursor: 'default'
     }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'rgba(255,255,255,0.8)', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-        <div style={{ background: 'rgba(255,255,255,0.2)', padding: '0.4rem', borderRadius: '8px', color: 'white' }}>{icon}</div> {label}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'rgba(255,255,255,0.8)', fontSize: 'var(--fs-xs)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+        <div style={{ background: 'rgba(255,255,255,0.2)', padding: '0.4rem', borderRadius: 'var(--radius-control)', color: 'white' }}>{icon}</div> {label}
       </div>
-      <div style={{ fontSize: '2rem', fontWeight: 900, color: color, lineHeight: 1 }}>
+      <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: color, lineHeight: 1 }}>
         {value}
       </div>
     </div>
@@ -1108,20 +1054,9 @@ function HomeQuickStat({ label, value, icon, color, bg }: { label: string; value
 
 function Field({ label, children, labelStyle }: { label: React.ReactNode; children: React.ReactNode; labelStyle?: React.CSSProperties }) {
   return (
-    <div style={{ marginBottom: '0.5rem' }}>
+    <div>
       {label && (typeof label === 'string' ? label.trim() !== '' : true) && (
-        <label style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
-          gap: '0.4rem', 
-          fontWeight: 800, 
-          fontSize: '0.76rem', 
-          color: '#1e293b', 
-          marginBottom: '0.2rem', 
-          textTransform: 'uppercase', 
-          letterSpacing: '0.04em', 
-          ...labelStyle 
-        }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', ...labelStyle }}>
           {label}
         </label>
       )}
@@ -1130,25 +1065,45 @@ function Field({ label, children, labelStyle }: { label: React.ReactNode; childr
   );
 }
 
-function Fieldset({ title, children, accentColor = 'var(--accent)', bgTint = 'transparent' }: { title: string; children: React.ReactNode; accentColor?: string; bgTint?: string }) {
+/**
+ * Bouton d'action placé dans la grille d'une section, sans libellé au-dessus :
+ * aligné en bas sur les champs voisins, teinté pour ne pas être confondu avec un champ.
+ */
+function SectionAction({ icon, label, count, onClick }: { icon: React.ReactNode; label: string; count?: number; onClick: () => void }) {
+  return (
+    <div style={{ alignSelf: 'end' }}>
+      <button type="button" className="btn btn-tonal" onClick={onClick} title={label} style={{ width: '100%' }}>
+        <span aria-hidden="true" style={{ display: 'flex', flexShrink: 0 }}>{icon}</span>
+        <span className="btn-label">{label}</span>
+        {count !== undefined && (
+          <span className={`btn-count ${count === 0 ? 'btn-count-empty' : ''}`} aria-label={`${count} ligne(s)`}>
+            {count}
+          </span>
+        )}
+      </button>
+    </div>
+  );
+}
+
+/** Section du formulaire dossier : même traitement visuel pour toutes les sections. */
+function Fieldset({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset style={{
-      marginBottom: '1.5rem',
-      borderRadius: '8px',
-      background: bgTint,
-      border: `1.5px solid ${accentColor}50`,
-      padding: '1.25rem',
-      position: 'relative',
       margin: 0,
-      minInlineSize: 'auto'
+      minInlineSize: 'auto',
+      border: '1px solid var(--border)',
+      borderRadius: 'var(--radius-card)',
+      background: 'var(--surface)',
+      padding: 'var(--space-4) var(--space-6) var(--space-6)',
     }}>
       <legend style={{
-        padding: '0 0.75rem',
-        fontSize: '0.82rem',
-        fontWeight: 900,
-        color: accentColor,
+        padding: '0 var(--space-2)',
+        marginLeft: 'calc(-1 * var(--space-2))',
+        fontSize: 'var(--fs-sm)',
+        fontWeight: 700,
+        color: 'var(--text-strong)',
         textTransform: 'uppercase',
-        letterSpacing: '0.05em'
+        letterSpacing: '0.04em',
       }}>
         {title}
       </legend>
@@ -1157,12 +1112,13 @@ function Fieldset({ title, children, accentColor = 'var(--accent)', bgTint = 'tr
   );
 }
 
-const ModalSection = ({ title, children, accentColor = 'var(--accent)' }: { title: string; children: React.ReactNode; accentColor?: string }) => (
-  <div style={{ marginBottom: '1.25rem', borderLeft: `3px solid ${accentColor}`, paddingLeft: '0.85rem' }}>
+const ModalSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <div style={{ marginBottom: 'var(--space-6)' }}>
     <div style={{
-      fontSize: '0.82rem', fontWeight: 800, color: accentColor,
-      textTransform: 'uppercase', letterSpacing: '0.08em',
-      marginBottom: '0.85rem', display: 'flex', alignItems: 'center', gap: '0.5rem'
+      fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--text-strong)',
+      textTransform: 'uppercase', letterSpacing: '0.04em',
+      paddingBottom: 'var(--space-2)', marginBottom: 'var(--space-4)',
+      borderBottom: '1px solid var(--border)',
     }}>
       {title}
     </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, Save, X, RefreshCw, FileText, AlertCircle, CheckCircle2 } from 'lucide-react';
 import FormattedNumberInput from './FormattedNumberInput';
 import { useAuth } from './AuthProvider';
+import { useFeedback } from '@/app/components/ui/Toast';
 
 interface DetentionRow {
     id?: number;
@@ -32,6 +33,7 @@ const emptyRow = (numFacture: string): DetentionRow => ({
 });
 
 export default function DetentionModal({ numFacture, onClose }: Props) {
+    const { confirm: confirmAction } = useFeedback();
     const [rows, setRows] = useState<DetentionRow[]>([]);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -75,7 +77,7 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
     const removeRow = async (idx: number) => {
         const row = rows[idx];
         if (!row.isNew && row.id) {
-            if (!confirm('Supprimer cette ligne ?')) return;
+            if (!(await confirmAction({ title: 'Supprimer cette ligne ?', message: 'La ligne sera définitivement supprimée.', confirmLabel: 'Supprimer', isDestructive: true }))) return;
             try {
                 const res = await fetch(`/api/detention?id=${row.id}`, { 
                     method: 'DELETE',
@@ -148,10 +150,10 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem'
         }}>
             <div style={{
-                background: 'white', borderRadius: '12px',
+                background: 'white', borderRadius: 'var(--radius-card)',
                 width: '100%', maxWidth: '860px', maxHeight: '90vh',
                 display: 'flex', flexDirection: 'column',
-                boxShadow: '0 25px 60px rgba(0,0,0,0.3)',
+                boxShadow: 'var(--shadow-overlay)',
                 overflow: 'hidden'
             }}>
                 {/* Header */}
@@ -162,14 +164,14 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between'
                 }}>
                     <div>
-                        <div style={{ fontWeight: 800, fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <div style={{ fontWeight: 700, fontSize: 'var(--fs-md)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <FileText size={20} /> Gestion des Détentions (DMDT)
                         </div>
-                        <div style={{ fontSize: '0.8rem', opacity: 0.8, marginTop: '0.15rem' }}>
+                        <div style={{ fontSize: 'var(--fs-sm)', opacity: 0.8, marginTop: '0.15rem' }}>
                             Dossier : <strong>{numFacture}</strong>
                         </div>
                     </div>
-                    <button onClick={() => onClose(hasSavedChanges)} style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', borderRadius: '6px', padding: '0.4rem 0.6rem', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+                    <button onClick={() => onClose(hasSavedChanges)} style={{ background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white', borderRadius: 'var(--radius-control)', padding: '0.4rem 0.6rem', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                         <X size={18} />
                     </button>
                 </div>
@@ -178,11 +180,11 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
                 {notification && (
                     <div style={{
                         padding: '0.65rem 1.5rem',
-                        background: notification.type === 'success' ? '#f0fdf4' : '#fef2f2',
-                        color: notification.type === 'success' ? '#16a34a' : '#dc2626',
-                        fontWeight: 700, fontSize: '0.85rem',
+                        background: notification.type === 'success' ? 'var(--success-bg)' : 'var(--danger-bg)',
+                        color: notification.type === 'success' ? 'var(--success)' : 'var(--danger)',
+                        fontWeight: 700, fontSize: 'var(--fs-sm)',
                         display: 'flex', alignItems: 'center', gap: '0.5rem',
-                        borderBottom: `1px solid ${notification.type === 'success' ? '#bbf7d0' : '#fecaca'}`
+                        borderBottom: `1px solid ${notification.type === 'success' ? 'var(--success-border)' : 'var(--danger-border)'}`
                     }}>
                         {notification.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
                         {notification.msg}
@@ -197,11 +199,11 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
                             <p>Chargement...</p>
                         </div>
                     ) : (
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-base)' }}>
                             <thead>
                                 <tr style={{ background: 'var(--primary-light)', borderBottom: '2px solid var(--border)' }}>
                                     {['N° Facture DMDT', 'Montant (FCFA)', 'Commentaire', 'Date DMDT', ''].map(h => (
-                                        <th key={h} style={{ padding: '0.6rem 0.75rem', textAlign: 'left', fontWeight: 700, fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{h}</th>
+                                        <th key={h} style={{ padding: '0.6rem 0.75rem', textAlign: 'left', fontWeight: 700, fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>{h}</th>
                                     ))}
                                 </tr>
                             </thead>
@@ -215,13 +217,13 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
                                 )}
                                 {rows.map((row, idx) => (
                                     <tr key={row.id ?? `new-${idx}`}
-                                        style={{ borderBottom: '1px solid var(--border)', background: row.isDirty || row.isNew ? '#fefce8' : 'white' }}>
+                                        style={{ borderBottom: '1px solid var(--border)', background: row.isDirty || row.isNew ? 'var(--warning-bg)' : 'white' }}>
                                         <td style={{ padding: '0.4rem 0.5rem' }}>
                                             <input type="text" value={row.num_facture_dmdt || ''}
                                                 onChange={e => handleChange(idx, 'num_facture_dmdt', e.target.value)}
                                                 placeholder="FD01200049"
                                                 disabled={!canWrite}
-                                                style={{ width: '140px', padding: '0.4rem 0.5rem', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.875rem', background: !canWrite ? '#f8fafc' : 'white' }} />
+                                                style={{ width: '140px', padding: '0.4rem 0.5rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-base)', background: !canWrite ? 'var(--gray-50)' : 'white' }} />
                                         </td>
                                         <td style={{ padding: '0.4rem 0.5rem' }}>
                                             <FormattedNumberInput
@@ -229,7 +231,7 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
                                                 onChange={(val: number | null) => handleChange(idx, 'montant_facture', val)}
                                                 placeholder="0"
                                                 disabled={!canWrite}
-                                                style={{ width: '130px', padding: '0.4rem 0.5rem', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.875rem', textAlign: 'right', background: !canWrite ? '#f8fafc' : 'white' }} 
+                                                style={{ width: '130px', padding: '0.4rem 0.5rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-base)', textAlign: 'right', background: !canWrite ? 'var(--gray-50)' : 'white' }} 
                                             />
                                         </td>
                                         <td style={{ padding: '0.4rem 0.5rem' }}>
@@ -237,19 +239,19 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
                                                 onChange={e => handleChange(idx, 'commentaire', e.target.value)}
                                                 placeholder="Ex: 2 jrs de détention au transport"
                                                 disabled={!canWrite}
-                                                style={{ width: '100%', minWidth: '220px', padding: '0.4rem 0.5rem', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.875rem', background: !canWrite ? '#f8fafc' : 'white' }} />
+                                                style={{ width: '100%', minWidth: '220px', padding: '0.4rem 0.5rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-base)', background: !canWrite ? 'var(--gray-50)' : 'white' }} />
                                         </td>
                                         <td style={{ padding: '0.4rem 0.5rem' }}>
                                             <input type="date" value={row.date_dmdt || ''}
                                                 onChange={e => handleChange(idx, 'date_dmdt', e.target.value)}
                                                 className={row.date_dmdt ? 'has-value' : ''}
                                                 disabled={!canWrite}
-                                                style={{ padding: '0.4rem 0.5rem', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.875rem', background: !canWrite ? '#f8fafc' : 'white' }} />
+                                                style={{ padding: '0.4rem 0.5rem', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', fontSize: 'var(--fs-base)', background: !canWrite ? 'var(--gray-50)' : 'white' }} />
                                         </td>
                                         <td style={{ padding: '0.4rem 0.5rem' }}>
                                             {canWrite && (
                                                 <button onClick={() => removeRow(idx)}
-                                                    style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '0.3rem', borderRadius: '4px', display: 'flex', alignItems: 'center' }}>
+                                                    style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', padding: '0.3rem', borderRadius: 'var(--radius-control)', display: 'flex', alignItems: 'center' }}>
                                                     <Trash2 size={16} />
                                                 </button>
                                             )}
@@ -259,7 +261,7 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
                             </tbody>
                             {rows.length > 0 && (
                                 <tfoot>
-                                    <tr style={{ background: 'var(--primary-light)', borderTop: '2px solid var(--border)', fontWeight: 800 }}>
+                                    <tr style={{ background: 'var(--primary-light)', borderTop: '2px solid var(--border)', fontWeight: 700 }}>
                                         <td style={{ padding: '0.6rem 0.75rem' }}>TOTAL</td>
                                         <td style={{ padding: '0.6rem 0.75rem', textAlign: 'right', color: 'var(--primary)' }}>
                                             {totalMontant.toLocaleString('fr-FR')} FCFA
@@ -281,18 +283,18 @@ export default function DetentionModal({ numFacture, onClose }: Props) {
                 }}>
                     {canWrite ? (
                         <button onClick={addRow}
-                            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'white', border: '1px solid var(--border)', borderRadius: '6px', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem' }}>
+                            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'white', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-sm)' }}>
                             <Plus size={16} /> Ajouter une ligne
                         </button>
                     ) : <div></div>}
                     <div style={{ display: 'flex', gap: '0.75rem' }}>
                         <button onClick={() => onClose(hasSavedChanges)}
-                            style={{ background: 'white', border: '1px solid var(--border)', borderRadius: '6px', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: 700, fontSize: '0.85rem' }}>
+                            style={{ background: 'white', border: '1px solid var(--border)', borderRadius: 'var(--radius-control)', padding: '0.5rem 1rem', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-sm)' }}>
                             {canWrite ? 'Fermer' : 'Quitter'}
                         </button>
                         {canWrite && (
                             <button onClick={saveAll} disabled={saving}
-                                style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'var(--primary)', color: 'white', border: 'none', borderRadius: '6px', padding: '0.5rem 1.25rem', cursor: 'pointer', fontWeight: 800, fontSize: '0.85rem' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'var(--primary)', color: 'white', border: 'none', borderRadius: 'var(--radius-control)', padding: '0.5rem 1.25rem', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-sm)' }}>
                                 {saving ? <RefreshCw size={15} style={{ animation: 'spin 1s linear infinite' }} /> : <Save size={15} />}
                                 Enregistrer
                             </button>

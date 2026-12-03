@@ -96,12 +96,12 @@ export default function PartenaireModal({
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem'
         }}>
             <div style={{
-                background: 'white', borderRadius: '1rem', width: '100%', maxWidth: '450px',
-                boxShadow: '0 25px 60px -10px rgba(0,0,0,0.3)',
+                background: 'white', borderRadius: 'var(--radius-card)', width: '100%', maxWidth: '450px',
+                boxShadow: 'var(--shadow-overlay)',
                 border: '2px solid var(--accent)',
             }}>
                 <div style={{
-                    padding: '1.25rem', borderBottom: '1px solid #e2e8f0',
+                    padding: '1.25rem', borderBottom: '1px solid var(--gray-200)',
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                     background: 'linear-gradient(135deg, var(--primary), var(--accent))',
                     borderRadius: '0.9rem 0.9rem 0 0', color: 'white'
@@ -116,10 +116,10 @@ export default function PartenaireModal({
                 </div>
 
                 <form onSubmit={handleSubmit} style={{ padding: '1.5rem' }}>
-                    {error && <div style={{ color: '#dc2626', marginBottom: '1rem', fontSize: '0.8rem' }}>{error}</div>}
+                    {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', fontSize: 'var(--fs-sm)' }}>{error}</div>}
 
                     <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.25rem' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.875rem', fontWeight: 600, cursor: 'pointer' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--fs-base)', fontWeight: 600, cursor: 'pointer' }}>
                             <input 
                                 type="checkbox" 
                                 checked={form.est_client === 1} 
@@ -133,7 +133,7 @@ export default function PartenaireModal({
                             />
                             Client
                         </label>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.875rem', fontWeight: 600, cursor: !canWrite ? 'not-allowed' : 'pointer' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--fs-base)', fontWeight: 600, cursor: !canWrite ? 'not-allowed' : 'pointer' }}>
                             <input 
                                 type="checkbox" 
                                 checked={form.est_transitaire === 1} 
@@ -150,34 +150,34 @@ export default function PartenaireModal({
                     </div>
 
                     <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, marginBottom: '0.25rem', textTransform: 'uppercase' }}>
-                            Nom Partenaire <span style={{ color: '#ef4444' }}>*</span>
+                        <label style={{ display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 700, marginBottom: '0.25rem', textTransform: 'uppercase' }}>
+                            Nom Partenaire <span style={{ color: 'var(--danger)' }}>*</span>
                         </label>
                         <div style={{ position: 'relative' }}>
-                            <User size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                            <User size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--gray-400)' }} />
                             <input type="text" value={form.nom_partenaire} onChange={e => setForm({ ...form, nom_partenaire: e.target.value.toUpperCase() })}
-                                style={{ paddingLeft: '2.5rem', width: '100%', cursor: !canWrite ? 'not-allowed' : 'text', background: !canWrite ? '#f8fafc' : 'white' }} 
+                                style={{ paddingLeft: '2.5rem', width: '100%', cursor: !canWrite ? 'not-allowed' : 'text', background: !canWrite ? 'var(--gray-50)' : 'white' }} 
                                 placeholder="—" required disabled={!canWrite} />
                         </div>
                     </div>
 
                     <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, marginBottom: '0.25rem', textTransform: 'uppercase' }}>
+                        <label style={{ display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 700, marginBottom: '0.25rem', textTransform: 'uppercase' }}>
                             Numéro FNE
                         </label>
                         <input type="text" value={form.num_fne || ''} onChange={e => setForm({ ...form, num_fne: e.target.value.toUpperCase() })}
-                            style={{ width: '100%', cursor: !canWrite ? 'not-allowed' : 'text', background: !canWrite ? '#f8fafc' : 'white' }} 
+                            style={{ width: '100%', cursor: !canWrite ? 'not-allowed' : 'text', background: !canWrite ? 'var(--gray-50)' : 'white' }} 
                             placeholder="Ex: FNE-001" disabled={!canWrite} />
                     </div>
 
                     <div style={{ marginBottom: '1.5rem' }}>
-                        <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 800, marginBottom: '0.25rem', textTransform: 'uppercase' }}>
-                            Téléphone <span style={{ color: '#ef4444' }}>*</span>
+                        <label style={{ display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 700, marginBottom: '0.25rem', textTransform: 'uppercase' }}>
+                            Téléphone <span style={{ color: 'var(--danger)' }}>*</span>
                         </label>
                         <div style={{ position: 'relative' }}>
-                            <Phone size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                            <Phone size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--gray-400)' }} />
                             <input type="text" value={form.telephone || ''} onChange={e => setForm({ ...form, telephone: e.target.value.toUpperCase() })}
-                                style={{ paddingLeft: '2.5rem', width: '100%', cursor: !canWrite ? 'not-allowed' : 'text', background: !canWrite ? '#f8fafc' : 'white' }} 
+                                style={{ paddingLeft: '2.5rem', width: '100%', cursor: !canWrite ? 'not-allowed' : 'text', background: !canWrite ? 'var(--gray-50)' : 'white' }} 
                                 placeholder="—" required disabled={!canWrite} />
                         </div>
                     </div>

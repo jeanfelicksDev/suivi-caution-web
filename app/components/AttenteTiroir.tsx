@@ -36,12 +36,12 @@ interface BoutonConfig {
 // ─── Config des boutons ───────────────────────────────────────────────────────
 
 const BOUTONS: BoutonConfig[] = [
-    { key: 'armateur', label: 'Chez Armateur', icon: <Ship size={16} />, color: '#2563eb', bg: '#eff6ff', borderColor: '#bfdbfe', labelDebut: 'Date Trans. Ligne', labelFin: 'Date Retour Ligne' },
-    { key: 'detention', label: 'Sce Détention', icon: <AlertTriangle size={16} />, color: '#be123c', bg: '#fff1f2', borderColor: '#fecdd3', labelDebut: 'Date Détention', labelFin: 'Date 1ère Signature' },
-    { key: 'avoir', label: 'Traitement Avoirs', icon: <FileCheck size={16} />, color: '#7c3aed', bg: '#f5f3ff', borderColor: '#ddd6fe', labelDebut: 'Date Mise Avoir', labelFin: 'Date Fin Avoir' },
-    { key: 'recouvrement', label: 'Sce Recouvrement', icon: <Calculator size={16} />, color: '#c2410c', bg: '#fff7ed', borderColor: '#fed7aa', labelDebut: 'Date Trans. Recouv.', labelFin: 'Date Retour Recouv.' },
-    { key: 'signature1', label: '1ère Signature', icon: <PenLine size={16} />, color: '#d97706', bg: '#fffbeb', borderColor: '#fde68a', labelDebut: 'Date 1ère Sig.', labelFin: 'Date Retour 1ère' },
-    { key: 'signature2', label: '2ème Signature', icon: <PenSquare size={16} />, color: '#b45309', bg: '#fffbeb', borderColor: '#fde68a', labelDebut: 'Date 2ème Sig.', labelFin: 'Date Retour 2ème' },
+    { key: 'armateur', label: 'Chez Armateur', icon: <Ship size={16} />, color: 'var(--brand-600)', bg: 'var(--brand-50)', borderColor: 'var(--brand-200)', labelDebut: 'Date Trans. Ligne', labelFin: 'Date Retour Ligne' },
+    { key: 'detention', label: 'Sce Détention', icon: <AlertTriangle size={16} />, color: 'var(--danger-fg)', bg: 'var(--danger-bg)', borderColor: 'var(--danger-border)', labelDebut: 'Date Détention', labelFin: 'Date 1ère Signature' },
+    { key: 'avoir', label: 'Traitement Avoirs', icon: <FileCheck size={16} />, color: 'var(--brand-700)', bg: 'var(--brand-50)', borderColor: 'var(--brand-200)', labelDebut: 'Date Mise Avoir', labelFin: 'Date Fin Avoir' },
+    { key: 'recouvrement', label: 'Sce Recouvrement', icon: <Calculator size={16} />, color: 'var(--warning-fg)', bg: 'var(--warning-bg)', borderColor: 'var(--warning-border)', labelDebut: 'Date Trans. Recouv.', labelFin: 'Date Retour Recouv.' },
+    { key: 'signature1', label: '1ère Signature', icon: <PenLine size={16} />, color: 'var(--warning)', bg: 'var(--warning-bg)', borderColor: 'var(--warning-border)', labelDebut: 'Date 1ère Sig.', labelFin: 'Date Retour 1ère' },
+    { key: 'signature2', label: '2ème Signature', icon: <PenSquare size={16} />, color: 'var(--warning-fg)', bg: 'var(--warning-bg)', borderColor: 'var(--warning-border)', labelDebut: 'Date 2ème Sig.', labelFin: 'Date Retour 2ème' },
 ];
 
 
@@ -176,10 +176,10 @@ function AttenteModal({
         >
             <div
                 style={{
-                    background: '#fff', borderRadius: '16px',
+                    background: '#fff', borderRadius: 'var(--radius-card)',
                     width: '100%', maxWidth: '860px',
                     maxHeight: '85vh', display: 'flex', flexDirection: 'column',
-                    boxShadow: '0 25px 60px rgba(0,0,0,0.3)',
+                    boxShadow: 'var(--shadow-overlay)',
                     overflow: 'hidden',
                 }}
             >
@@ -201,8 +201,8 @@ function AttenteModal({
                             {bouton.icon}
                         </div>
                         <div>
-                            <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>{bouton.label}</div>
-                            <div style={{ fontSize: '0.8rem', opacity: 0.85 }}>
+                            <div style={{ fontWeight: 700, fontSize: 'var(--fs-md)' }}>{bouton.label}</div>
+                            <div style={{ fontSize: 'var(--fs-sm)', opacity: 0.85 }}>
                                 {loading ? 'Chargement...' : `${dossiers.length} dossier(s) en attente`}
                             </div>
                         </div>
@@ -233,7 +233,7 @@ function AttenteModal({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1 }}>
                             <Calendar size={18} color={bouton.color} />
                             <label
-                                style={{ fontWeight: 600, fontSize: '0.85rem', color: bouton.color, whiteSpace: 'nowrap' }}
+                                style={{ fontWeight: 600, fontSize: 'var(--fs-sm)', color: bouton.color, whiteSpace: 'nowrap' }}
                             >
                                 {bouton.labelFin} à appliquer :
                             </label>
@@ -243,9 +243,9 @@ function AttenteModal({
                                 onChange={(e) => setDateRetour(e.target.value)}
                                 style={{
                                     border: `1.5px solid ${bouton.borderColor}`,
-                                    borderRadius: '8px', padding: '0.4rem 0.75rem',
-                                    fontSize: '0.9rem', outline: 'none',
-                                    background: '#fff', color: '#1e293b',
+                                    borderRadius: 'var(--radius-control)', padding: '0.4rem 0.75rem',
+                                    fontSize: 'var(--fs-base)', outline: 'none',
+                                    background: '#fff', color: 'var(--gray-800)',
                                     fontWeight: 600,
                                 }}
                             />
@@ -255,9 +255,9 @@ function AttenteModal({
                             disabled={saving || selectedIds.length === 0}
                             style={{
                                 background: bouton.color, color: '#fff',
-                                border: 'none', borderRadius: '8px',
+                                border: 'none', borderRadius: 'var(--radius-control)',
                                 padding: '0.5rem 1.25rem', fontWeight: 700,
-                                fontSize: '0.85rem', cursor: saving || selectedIds.length === 0 ? 'not-allowed' : 'pointer',
+                                fontSize: 'var(--fs-sm)', cursor: saving || selectedIds.length === 0 ? 'not-allowed' : 'pointer',
                                 opacity: saving || selectedIds.length === 0 ? 0.6 : 1,
                                 display: 'flex', alignItems: 'center', gap: '0.5rem',
                                 transition: 'opacity 0.2s',
@@ -274,10 +274,10 @@ function AttenteModal({
                     <div
                         style={{
                             padding: '0.75rem 1.5rem',
-                            background: message.type === 'success' ? '#f0fdf4' : '#fef2f2',
-                            color: message.type === 'success' ? '#16a34a' : '#dc2626',
-                            fontSize: '0.9rem', fontWeight: 600,
-                            borderBottom: `1px solid ${message.type === 'success' ? '#bbf7d0' : '#fecaca'}`,
+                            background: message.type === 'success' ? 'var(--success-bg)' : 'var(--danger-bg)',
+                            color: message.type === 'success' ? 'var(--success)' : 'var(--danger)',
+                            fontSize: 'var(--fs-base)', fontWeight: 600,
+                            borderBottom: `1px solid ${message.type === 'success' ? 'var(--success-border)' : 'var(--danger-border)'}`,
                             flexShrink: 0,
                         }}
                     >
@@ -290,7 +290,7 @@ function AttenteModal({
                     {loading ? (
                         <div style={{
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            gap: '0.75rem', padding: '3rem', color: '#64748b',
+                            gap: '0.75rem', padding: '3rem', color: 'var(--gray-500)',
                         }}>
                             <Loader2 size={24} style={{ animation: 'spin 1s linear infinite' }} />
                             Chargement des dossiers...
@@ -299,21 +299,21 @@ function AttenteModal({
                         <div style={{
                             display: 'flex', flexDirection: 'column', alignItems: 'center',
                             justifyContent: 'center', padding: '3rem', gap: '0.75rem',
-                            color: '#64748b',
+                            color: 'var(--gray-500)',
                         }}>
-                            <CheckCircle2 size={40} color="#10b981" />
-                            <div style={{ fontWeight: 600, fontSize: '1rem', color: '#10b981' }}>
+                            <CheckCircle2 size={40} color="var(--success)" />
+                            <div style={{ fontWeight: 600, fontSize: 'var(--fs-md)', color: 'var(--success)' }}>
                                 Aucun dossier en attente
                             </div>
-                            <div style={{ fontSize: '0.85rem' }}>
+                            <div style={{ fontSize: 'var(--fs-sm)' }}>
                                 Tous les dossiers ont été traités.
                             </div>
                         </div>
                     ) : (
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-base)' }}>
                             <thead>
-                                <tr style={{ background: '#f8fafc', position: 'sticky', top: 0, zIndex: 1 }}>
-                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 700, color: '#475569', borderBottom: '2px solid #e2e8f0' }}>
+                                <tr style={{ background: 'var(--gray-50)', position: 'sticky', top: 0, zIndex: 1 }}>
+                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 700, color: 'var(--gray-600)', borderBottom: '2px solid var(--gray-200)' }}>
                                         {!bouton.readOnly && (
                                             <input
                                                 type="checkbox"
@@ -324,22 +324,22 @@ function AttenteModal({
                                         )}
                                         {bouton.readOnly && '#'}
                                     </th>
-                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 700, color: '#475569', borderBottom: '2px solid #e2e8f0' }}>
+                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 700, color: 'var(--gray-600)', borderBottom: '2px solid var(--gray-200)' }}>
                                         N° Facture
                                     </th>
-                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 700, color: '#475569', borderBottom: '2px solid #e2e8f0' }}>
+                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'left', fontWeight: 700, color: 'var(--gray-600)', borderBottom: '2px solid var(--gray-200)' }}>
                                         Client / Armateur
                                     </th>
-                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: 700, color: '#475569', borderBottom: '2px solid #e2e8f0' }}>
+                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: 700, color: 'var(--gray-600)', borderBottom: '2px solid var(--gray-200)' }}>
                                         {bouton.labelDebut}
                                     </th>
-                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: 700, color: bouton.color, borderBottom: '2px solid #e2e8f0' }}>
+                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: 700, color: bouton.color, borderBottom: '2px solid var(--gray-200)' }}>
                                         {bouton.labelFin}
                                     </th>
-                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: 700, color: '#475569', borderBottom: '2px solid #e2e8f0' }}>
+                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: 700, color: 'var(--gray-600)', borderBottom: '2px solid var(--gray-200)' }}>
                                         Attente (jours)
                                     </th>
-                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: 700, color: '#475569', borderBottom: '2px solid #e2e8f0' }}></th>
+                                    <th style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: 700, color: 'var(--gray-600)', borderBottom: '2px solid var(--gray-200)' }}></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -365,13 +365,13 @@ function AttenteModal({
                                         <tr
                                             key={d.id}
                                             style={{
-                                                background: idx % 2 === 0 ? '#fff' : '#f8fafc',
+                                                background: idx % 2 === 0 ? '#fff' : 'var(--gray-50)',
                                                 transition: 'background 0.15s',
                                             }}
                                             onMouseEnter={(e) => (e.currentTarget.style.background = bouton.bg)}
-                                            onMouseLeave={(e) => (e.currentTarget.style.background = idx % 2 === 0 ? '#fff' : '#f8fafc')}
+                                            onMouseLeave={(e) => (e.currentTarget.style.background = idx % 2 === 0 ? '#fff' : 'var(--gray-50)')}
                                         >
-                                            <td style={{ padding: '0.65rem 1rem', color: '#94a3b8', fontWeight: 600, borderBottom: '1px solid #f1f5f9' }}>
+                                            <td style={{ padding: '0.65rem 1rem', color: 'var(--gray-400)', fontWeight: 600, borderBottom: '1px solid var(--gray-100)' }}>
                                                 {!bouton.readOnly ? (
                                                     <input
                                                         type="checkbox"
@@ -383,47 +383,47 @@ function AttenteModal({
                                                     idx + 1
                                                 )}
                                             </td>
-                                            <td style={{ padding: '0.65rem 1rem', fontWeight: 700, color: '#1e293b', borderBottom: '1px solid #f1f5f9' }}>
+                                            <td style={{ padding: '0.65rem 1rem', fontWeight: 700, color: 'var(--gray-800)', borderBottom: '1px solid var(--gray-100)' }}>
                                                 {d.num_facture_caution || '—'}
                                             </td>
-                                            <td style={{ padding: '0.65rem 1rem', color: '#475569', borderBottom: '1px solid #f1f5f9' }}>
+                                            <td style={{ padding: '0.65rem 1rem', color: 'var(--gray-600)', borderBottom: '1px solid var(--gray-100)' }}>
                                                 <div style={{ fontWeight: 600 }}>{d.client_nom || '—'}</div>
                                                 {d.armateur && (
-                                                    <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{d.armateur}</div>
+                                                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--gray-400)' }}>{d.armateur}</div>
                                                 )}
                                             </td>
-                                            <td style={{ padding: '0.65rem 1rem', textAlign: 'center', color: '#334155', borderBottom: '1px solid #f1f5f9' }}>
+                                            <td style={{ padding: '0.65rem 1rem', textAlign: 'center', color: 'var(--gray-700)', borderBottom: '1px solid var(--gray-100)' }}>
                                                 <span style={{
-                                                    background: '#f0f9ff', color: '#0369a1',
-                                                    padding: '0.2rem 0.6rem', borderRadius: '6px',
-                                                    fontSize: '0.8rem', fontWeight: 600,
+                                                    background: 'var(--brand-50)', color: 'var(--brand-600)',
+                                                    padding: '0.2rem 0.6rem', borderRadius: 'var(--radius-control)',
+                                                    fontSize: 'var(--fs-sm)', fontWeight: 600,
                                                 }}>
                                                     {formatDate(d.date_debut)}
                                                 </span>
                                             </td>
-                                            <td style={{ padding: '0.65rem 1rem', textAlign: 'center', borderBottom: '1px solid #f1f5f9' }}>
+                                            <td style={{ padding: '0.65rem 1rem', textAlign: 'center', borderBottom: '1px solid var(--gray-100)' }}>
                                                 {dateRetour ? (
                                                     <span style={{
                                                         background: bouton.bg, color: bouton.color,
-                                                        padding: '0.2rem 0.6rem', borderRadius: '6px',
-                                                        fontSize: '0.8rem', fontWeight: 700,
+                                                        padding: '0.2rem 0.6rem', borderRadius: 'var(--radius-control)',
+                                                        fontSize: 'var(--fs-sm)', fontWeight: 700,
                                                         border: `1px solid ${bouton.borderColor}`,
                                                     }}>
                                                         {formatDate(dateRetour)}
                                                     </span>
                                                 ) : (
-                                                    <span style={{ color: '#cbd5e1', fontSize: '0.8rem', fontStyle: 'italic' }}>
+                                                    <span style={{ color: 'var(--gray-300)', fontSize: 'var(--fs-sm)', fontStyle: 'italic' }}>
                                                         Non renseigné
                                                     </span>
                                                 )}
                                             </td>
-                                            <td style={{ padding: '0.65rem 1rem', textAlign: 'center', borderBottom: '1px solid #f1f5f9' }}>
+                                            <td style={{ padding: '0.65rem 1rem', textAlign: 'center', borderBottom: '1px solid var(--gray-100)' }}>
                                                 {joursAttente !== null ? (
                                                     <span style={{
-                                                        background: joursAttente > 30 ? '#fef2f2' : joursAttente > 14 ? '#fff7ed' : '#f0fdf4',
-                                                        color: joursAttente > 30 ? '#dc2626' : joursAttente > 14 ? '#d97706' : '#16a34a',
-                                                        padding: '0.2rem 0.6rem', borderRadius: '6px',
-                                                        fontSize: '0.8rem', fontWeight: 700,
+                                                        background: joursAttente > 30 ? 'var(--danger-bg)' : joursAttente > 14 ? 'var(--warning-bg)' : 'var(--success-bg)',
+                                                        color: joursAttente > 30 ? 'var(--danger)' : joursAttente > 14 ? 'var(--warning)' : 'var(--success)',
+                                                        padding: '0.2rem 0.6rem', borderRadius: 'var(--radius-control)',
+                                                        fontSize: 'var(--fs-sm)', fontWeight: 700,
                                                         display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
                                                     }}>
                                                         <Clock size={12} />
@@ -431,16 +431,16 @@ function AttenteModal({
                                                     </span>
                                                 ) : '—'}
                                             </td>
-                                            <td style={{ padding: '0.65rem 1rem', textAlign: 'center', borderBottom: '1px solid #f1f5f9' }}>
+                                            <td style={{ padding: '0.65rem 1rem', textAlign: 'center', borderBottom: '1px solid var(--gray-100)' }}>
                                                 <Link
                                                     href={`/?facture=${d.num_facture_caution}`}
                                                     onClick={onClose}
                                                     style={{
                                                         display: 'inline-flex', alignItems: 'center', gap: '0.3rem',
-                                                        fontSize: '0.75rem', fontWeight: 700,
-                                                        color: '#2563eb', textDecoration: 'none',
-                                                        padding: '0.3rem 0.6rem', border: '1px solid #bfdbfe',
-                                                        borderRadius: '6px', background: '#eff6ff',
+                                                        fontSize: 'var(--fs-xs)', fontWeight: 700,
+                                                        color: 'var(--brand-600)', textDecoration: 'none',
+                                                        padding: '0.3rem 0.6rem', border: '1px solid var(--brand-200)',
+                                                        borderRadius: 'var(--radius-control)', background: 'var(--brand-50)',
                                                     }}
                                                 >
                                                     <FileText size={12} /> Ouvrir
@@ -502,80 +502,60 @@ export default function AttenteTiroir() {
         <>
             {/* Bouton d'ouverture du tiroir */}
             <button
+                type="button"
                 className="nav-item"
                 onClick={() => setIsOpen((v) => !v)}
-                style={{
-                    width: '100%',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                    background: isOpen ? 'rgba(255,255,255,0.12)' : 'transparent',
-                }}
+                aria-expanded={isOpen}
+                aria-controls="tiroir-attente"
+                style={{ border: 'none', cursor: 'pointer', background: isOpen ? 'rgba(255,255,255,0.06)' : 'transparent' }}
             >
-                <Clock size={20} />
-                <span style={{ flex: 1, textAlign: 'left' }}>Dossiers en Attente</span>
+                <Clock size={18} aria-hidden="true" />
+                <span style={{ flex: 1, textAlign: 'left' }}>Dossiers en attente</span>
                 <ChevronRight
                     size={16}
-                    style={{
-                        transition: 'transform 0.25s',
-                        transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-                    }}
+                    aria-hidden="true"
+                    style={{ transition: 'transform var(--duration) var(--ease)', transform: isOpen ? 'rotate(90deg)' : 'none' }}
                 />
             </button>
 
             {/* Tiroir coulissant */}
             <div
-                style={{
-                    overflow: 'hidden',
-                    maxHeight: isOpen ? '400px' : '0',
-                    transition: 'max-height 0.3s ease',
-                }}
+                id="tiroir-attente"
+                hidden={!isOpen}
+                style={{ padding: '2px 0 var(--space-2) var(--space-6)' }}
             >
-                <div style={{ padding: '0.25rem 0 0.25rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
-                    {BOUTONS.map((bouton) => {
-                        const count = counts[bouton.key] ?? null;
-                        return (
-                            <button
-                                key={bouton.key}
-                                onClick={() => handleBouton(bouton)}
+                {BOUTONS.map((bouton) => {
+                    const count = counts[bouton.key] ?? null;
+                    const hasItems = count !== null && count > 0;
+                    return (
+                        <button
+                            key={bouton.key}
+                            type="button"
+                            className="nav-item"
+                            onClick={() => handleBouton(bouton)}
+                            style={{ border: 'none', background: 'transparent', cursor: 'pointer', fontSize: 'var(--fs-sm)', padding: '0.4rem var(--space-3)' }}
+                        >
+                            <span style={{ flex: 1, textAlign: 'left' }}>{bouton.label}</span>
+                            <span
+                                className="tabular"
+                                aria-label={count !== null ? `${count} dossier(s)` : 'chargement'}
                                 style={{
-                                    display: 'flex', alignItems: 'center', gap: '0.6rem',
-                                    width: '100%', padding: '0.5rem 0.75rem',
-                                    background: 'transparent',
-                                    border: 'none', borderRadius: '6px',
-                                    color: '#94a3b8',
-                                    cursor: 'pointer', fontSize: '0.9rem', fontWeight: 600,
-                                    textAlign: 'left', transition: 'background 0.15s, color 0.15s',
-                                }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = bouton.bg;
-                                    e.currentTarget.style.color = bouton.color;
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = 'transparent';
-                                    e.currentTarget.style.color = 'rgba(226,232,240,0.85)';
+                                    minWidth: '1.75rem',
+                                    padding: '0 0.4rem',
+                                    borderRadius: 'var(--radius-pill)',
+                                    background: hasItems ? 'rgba(255,255,255,0.14)' : 'transparent',
+                                    color: hasItems ? '#ffffff' : 'var(--gray-500)',
+                                    fontSize: 'var(--fs-xs)',
+                                    fontWeight: 600,
+                                    textAlign: 'center',
+                                    lineHeight: '1.25rem',
                                 }}
                             >
-                                {/* Badge circulaire coloré */}
-                                <span style={{
-                                    flexShrink: 0,
-                                    minWidth: '22px', height: '22px',
-                                    borderRadius: '50%',
-                                    background: count !== null && count > 0 ? bouton.color : 'rgba(255,255,255,0.15)',
-                                    color: '#fff',
-                                    fontSize: '0.7rem', fontWeight: 800,
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                    transition: 'background 0.2s',
-                                    lineHeight: 1,
-                                    boxShadow: count !== null && count > 0 ? `0 0 0 2px ${bouton.color}40` : 'none',
-                                }}>
-                                    {count !== null ? count : '·'}
-                                </span>
-                                <span style={{ flex: 1 }}>{bouton.label}</span>
-                            </button>
-                        );
-                    })}
-                </div>
+                                {count !== null ? count : '·'}
+                            </span>
+                        </button>
+                    );
+                })}
             </div>
 
             {/* Modal */}
