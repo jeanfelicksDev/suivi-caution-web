@@ -79,11 +79,11 @@ export default function MonthlyChart({ armateur = '', startDate = '', endDate = 
             {/* Légende */}
             <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1rem', alignItems: 'center' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 600, color: '#334155' }}>
-                    <svg width="28" height="4"><line x1="0" y1="2" x2="28" y2="2" stroke="#3b82f6" strokeWidth="2.5" strokeDasharray="0" /></svg>
+                    <svg width="28" height="4"><line x1="0" y1="2" x2="28" y2="2" stroke="#009a9c" strokeWidth="2.5" strokeDasharray="0" /></svg>
                     Dossiers reçus
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 600, color: '#334155' }}>
-                    <svg width="28" height="4"><line x1="0" y1="2" x2="28" y2="2" stroke="#f97316" strokeWidth="2.5" /></svg>
+                    <svg width="28" height="4"><line x1="0" y1="2" x2="28" y2="2" stroke="#a75fb7" strokeWidth="2.5" /></svg>
                     Chèques émis
                 </span>
             </div>
@@ -95,12 +95,12 @@ export default function MonthlyChart({ armateur = '', startDate = '', endDate = 
             >
                 <defs>
                     <linearGradient id="gradBlue" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.18" />
-                        <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+                        <stop offset="0%" stopColor="#009a9c" stopOpacity="0.18" />
+                        <stop offset="100%" stopColor="#009a9c" stopOpacity="0" />
                     </linearGradient>
                     <linearGradient id="gradOrange" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#f97316" stopOpacity="0.15" />
-                        <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+                        <stop offset="0%" stopColor="#a75fb7" stopOpacity="0.15" />
+                        <stop offset="100%" stopColor="#a75fb7" stopOpacity="0" />
                     </linearGradient>
                 </defs>
 
@@ -125,12 +125,12 @@ export default function MonthlyChart({ armateur = '', startDate = '', endDate = 
                 {/* Courbes */}
                 <polyline
                     points={toPoints(data.reçus, max)}
-                    fill="none" stroke="#3b82f6" strokeWidth="2.5"
+                    fill="none" stroke="#009a9c" strokeWidth="2.5"
                     strokeLinejoin="round" strokeLinecap="round"
                 />
                 <polyline
                     points={toPoints(data.chèques, max)}
-                    fill="none" stroke="#f97316" strokeWidth="2.5"
+                    fill="none" stroke="#a75fb7" strokeWidth="2.5"
                     strokeLinejoin="round" strokeLinecap="round"
                 />
 
@@ -147,9 +147,9 @@ export default function MonthlyChart({ armateur = '', startDate = '', endDate = 
                             {/* Zone hover invisible */}
                             <rect x={x - 18} y={PAD.top} width={36} height={chartH} fill="transparent" />
                             {/* Dot reçus */}
-                            <circle cx={x} cy={yR} r="4" fill="white" stroke="#3b82f6" strokeWidth="2" />
+                            <circle cx={x} cy={yR} r="4" fill="white" stroke="#009a9c" strokeWidth="2" />
                             {/* Dot chèques */}
-                            <circle cx={x} cy={yC} r="4" fill="white" stroke="#f97316" strokeWidth="2" />
+                            <circle cx={x} cy={yC} r="4" fill="white" stroke="#a75fb7" strokeWidth="2" />
                             {/* Label mois */}
                             <text x={x} y={H - PAD.bottom + 16} textAnchor="middle"
                                 fontSize="11" fill="#64748b">{label}</text>
@@ -164,15 +164,15 @@ export default function MonthlyChart({ armateur = '', startDate = '', endDate = 
                     return (
                         <g>
                             <rect x={tx} y={ty} width={124} height={64} rx="8"
-                                fill="#1e293b" opacity="0.92" />
+                                fill="#0a1936" opacity="0.94" />
                             <text x={tx + 62} y={ty + 18} textAnchor="middle"
                                 fontSize="12" fontWeight="700" fill="white">{tooltip.label}</text>
-                            <circle cx={tx + 14} cy={ty + 34} r="4" fill="#3b82f6" />
-                            <text x={tx + 22} y={ty + 38} fontSize="11" fill="#93c5fd">
+                            <circle cx={tx + 14} cy={ty + 34} r="4" fill="#009a9c" />
+                            <text x={tx + 22} y={ty + 38} fontSize="11" fill="#7fd9d9">
                                 Reçus : <tspan fontWeight="700" fill="white">{tooltip.recu}</tspan>
                             </text>
-                            <circle cx={tx + 14} cy={ty + 52} r="4" fill="#f97316" />
-                            <text x={tx + 22} y={ty + 56} fontSize="11" fill="#fdba74">
+                            <circle cx={tx + 14} cy={ty + 52} r="4" fill="#a75fb7" />
+                            <text x={tx + 22} y={ty + 56} fontSize="11" fill="#e3b8ec">
                                 Chèques : <tspan fontWeight="700" fill="white">{tooltip.cheque}</tspan>
                             </text>
                         </g>

@@ -17,6 +17,29 @@
   --brand-100: #e2eaf4;
   --brand-50: #f2f6fb;
 
+  /* ---- AGL : nuit pour la barre latérale, bleu roi pour l'action et la sélection.
+     Même teinte que le marine du logo (#1c355e), plus profonde ou plus vive. ---- */
+  --agl-nuit: #0a1936;
+  --agl-nuit-hover: #1a2d51;
+  --agl-nuit-texte: #b3bed2;    /* 9,3:1 sur la nuit */
+  --agl-nuit-discret: #7f90ae;  /* 5,4:1 sur la nuit */
+  --roi-700: #1d44b9;
+  --roi-600: #2955d3;           /* blanc dessus : 6,3:1 */
+  --roi-400: #6a94f4;
+  --roi-200: #b8cefd;
+  --roi-100: #dbe8ff;
+  --roi-50: #eef4ff;
+
+  /* ---- Nacre : une teinte par file et par étape, du turquoise (armateur)
+     au violet (signatures). Rouge, orange et vert restent réservés aux statuts.
+     Ton plein ≥ 3,4:1 sur blanc (icônes, barres), texte ≥ 5,9:1 sur son fond pâle. ---- */
+  --nacre-armateur: #009a9c;      --nacre-armateur-bg: #e1f9f9;      --nacre-armateur-fg: #00696b;
+  --nacre-detention: #0092bd;     --nacre-detention-bg: #e2f8ff;     --nacre-detention-fg: #006386;
+  --nacre-avoir: #0486d3;         --nacre-avoir-bg: #e6f6ff;         --nacre-avoir-fg: #005998;
+  --nacre-recouvrement: #5e78d9;  --nacre-recouvrement-bg: #edf3ff;  --nacre-recouvrement-fg: #3a4e9d;
+  --nacre-signature1: #886acf;    --nacre-signature1-bg: #f4f1ff;    --nacre-signature1-fg: #5c4295;
+  --nacre-signature2: #a75fb7;    --nacre-signature2-bg: #fbeefe;    --nacre-signature2-fg: #743981;
+
   /* ---- Neutres ---- */
   --gray-0: #ffffff;
   --gray-50: #f8fafc;
@@ -56,7 +79,7 @@
   --surface: var(--gray-0);
   --surface-muted: var(--gray-50);
   --surface-sunken: var(--gray-100);
-  --sidebar-bg: var(--brand-950);
+  --sidebar-bg: var(--agl-nuit);
 
   --text: var(--gray-800);
   --text-strong: var(--gray-900);
@@ -68,11 +91,11 @@
   --border: var(--gray-200);
   --border-strong: var(--gray-300);
 
-  --accent: var(--brand-700);
-  --accent-hover: var(--brand-600);
-  --accent-bg: var(--brand-50);
-  --accent-border: var(--brand-200);
-  --focus-ring: 0 0 0 3px rgba(53, 95, 150, 0.25);
+  --accent: var(--roi-600);
+  --accent-hover: var(--roi-700);
+  --accent-bg: var(--roi-50);
+  --accent-border: var(--roi-200);
+  --focus-ring: 0 0 0 3px rgba(41, 85, 211, 0.28);
 
   /* ---- Typographie (5 tailles + affichage) ---- */
   --font-sans: var(--font-outfit), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
@@ -726,26 +749,29 @@ label {
   min-height: 100vh;
 }
 
+/* Marque : le logo AGL sur une plaquette blanche, lisible sur la nuit */
 .sidebar-brand {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--space-3);
-  padding: 0 var(--space-2) var(--space-6);
+  padding: 0 var(--space-1) var(--space-4);
 }
 
-.sidebar-brand-mark {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: #ffffff;
+.sidebar-brand-plate {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  padding: var(--space-2) var(--space-4);
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .sidebar-brand-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 var(--space-2);
   font-size: var(--fs-base);
   font-weight: 700;
   line-height: 1.2;
@@ -754,7 +780,8 @@ label {
 
 .sidebar-brand-sub {
   font-size: var(--fs-xs);
-  color: var(--gray-400);
+  font-weight: 500;
+  color: var(--agl-nuit-discret);
 }
 
 .sidebar-section-label {
@@ -763,7 +790,7 @@ label {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gray-500);
+  color: var(--agl-nuit-discret);
 }
 
 .nav-item {
@@ -772,43 +799,41 @@ label {
   gap: var(--space-3);
   width: 100%;
   padding: 0.55rem var(--space-3);
-  border-radius: var(--radius-control);
-  color: var(--gray-400);
+  border-radius: 8px;
+  color: var(--agl-nuit-texte);
   text-decoration: none;
   font-weight: 500;
   font-size: var(--fs-base);
-  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
   margin-bottom: 2px;
-  position: relative;
 }
 
 .nav-item:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--agl-nuit-hover);
   color: #ffffff;
 }
 
+/* Élément actif : une pastille bleu roi pleine, pas de barre latérale */
 .nav-item.active {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--roi-600);
   color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(41, 85, 211, 0.35);
 }
 
-.nav-item.active::before {
-  content: '';
-  position: absolute;
-  left: -0.75rem;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: #ffffff;
+.nav-item:focus-visible,
+.nav-sub:focus-visible,
+.sidebar-logout:focus-visible {
+  outline: 2px solid var(--roi-400);
+  outline-offset: 2px;
 }
 
 /* Pastille de compteur dans un élément de navigation */
 .nav-count {
+  margin-left: auto;
   min-width: 1.75rem;
   padding: 0 0.4rem;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -816,12 +841,71 @@ label {
   text-align: center;
 }
 
+.nav-item.active .nav-count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Sous-éléments : les six files d'attente, chacune repérée par sa couleur nacre */
+.nav-subs {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 var(--space-2);
+}
+
+.nav-sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.35rem var(--space-3) 0.35rem calc(var(--space-3) + 5px);
+  border-radius: 8px;
+  color: var(--agl-nuit-texte);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.nav-sub:hover {
+  background: var(--agl-nuit-hover);
+  color: #ffffff;
+}
+
+.nav-sub.active {
+  background: var(--agl-nuit-hover);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.nav-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--file);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--file) 22%, transparent);
+}
+
+.nav-sub-count {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.nav-sub-count.is-zero {
+  color: var(--agl-nuit-discret);
+}
+
+/* Profil : une carte compacte avec la déconnexion intégrée */
 .sidebar-user {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-2);
-  margin-bottom: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
 }
 
 .sidebar-avatar {
@@ -829,7 +913,7 @@ label {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--brand-600);
+  background: var(--roi-600);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -850,9 +934,39 @@ label {
 
 .sidebar-user-role {
   font-size: var(--fs-xs);
-  color: var(--gray-400);
+  color: var(--agl-nuit-discret);
   text-transform: capitalize;
 }
+
+.sidebar-logout {
+  flex-shrink: 0;
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--agl-nuit-texte);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.sidebar-logout:hover {
+  background: var(--agl-nuit-hover);
+  color: #ffffff;
+}
+
+/* Couleur nacre d'une file ou d'une étape : posée par data-file sur n'importe quel élément */
+[data-file="armateur"]     { --file: var(--nacre-armateur);     --file-bg: var(--nacre-armateur-bg);     --file-fg: var(--nacre-armateur-fg); }
+[data-file="detention"]    { --file: var(--nacre-detention);    --file-bg: var(--nacre-detention-bg);    --file-fg: var(--nacre-detention-fg); }
+[data-file="avoir"]        { --file: var(--nacre-avoir);        --file-bg: var(--nacre-avoir-bg);        --file-fg: var(--nacre-avoir-fg); }
+[data-file="recouvrement"] { --file: var(--nacre-recouvrement); --file-bg: var(--nacre-recouvrement-bg); --file-fg: var(--nacre-recouvrement-fg); }
+[data-file="signature1"]   { --file: var(--nacre-signature1);   --file-bg: var(--nacre-signature1-bg);   --file-fg: var(--nacre-signature1-fg); }
+[data-file="signature2"]   { --file: var(--nacre-signature2);   --file-bg: var(--nacre-signature2-bg);   --file-fg: var(--nacre-signature2-fg); }
+[data-file="neutre"]       { --file: var(--brand-500);          --file-bg: var(--brand-50);              --file-fg: var(--brand-700); }
 
 /* ==========================================================================
    Indicateurs (tableau de bord)
@@ -888,6 +1002,42 @@ label {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+/* Temps moyen par étape : barres horizontales aux couleurs nacre de chaque file */
+.step-bars {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  gap: var(--space-3) var(--space-8);
+}
+
+.step-bar {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.step-bar-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--file-bg);
+  overflow: hidden;
+}
+
+.step-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--file);
+  transition: width var(--duration) var(--ease);
+}
+
+.step-bar-value {
+  justify-self: end;
 }
 
 /* ==========================================================================

@@ -1,37 +1,86 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Search, LayoutDashboard, Database, LogOut, CreditCard, ShieldCheck, Eye, Users, Clock } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import { totalCompteurs, useCompteursAttente } from '@/app/lib/attente-counts';
+import type { CompteursAttente } from '@/app/lib/attente-counts';
+import { FILES_ATTENTE, trouverFileAttente } from '@/app/lib/attente';
+import type { FileAttenteKey } from '@/app/lib/attente';
 
 const ICON_SIZE = 18;
-
-/** Entrée « Dossiers en attente » : le total reste visible sans ouvrir la page. */
-function LienAttente({ estActif }: { estActif: boolean }) {
-    const total = totalCompteurs(useCompteursAttente());
-    return (
-        <Link
-            href="/attente"
-            className={`nav-item ${estActif ? 'active' : ''}`}
-            aria-current={estActif ? 'page' : undefined}
-        >
-            <span aria-hidden="true" style={{ display: 'flex' }}><Clock size={ICON_SIZE} /></span>
-            <span style={{ flex: 1 }}>Dossiers en attente</span>
-            {total !== null && total > 0 && (
-                <span className="nav-count tabular" aria-label={`${total} dossier(s) en attente`}>{total}</span>
-            )}
-        </Link>
-    );
-}
 
 function getInitials(name: string): string {
     const parts = name.trim().split(/[\s._-]+/).filter(Boolean);
     const initials = parts.slice(0, 2).map(p => p[0]).join('');
     return initials || '?';
+}
+
+/** Les six files, chacune avec sa pastille nacre et son compteur. */
+function SousFiles({ compteurs, fileActive }: { compteurs: CompteursAttente; fileActive: FileAttenteKey | null }) {
+    return (
+        <div className="nav-subs">
+            {FILES_ATTENTE.map(file => {
+                const compte = compteurs[file.key];
+                const estActive = file.key === fileActive;
+                return (
+                    <Link
+                        key={file.key}
+                        href={`/attente?file=${file.key}`}
+                        data-file={file.key}
+                        className={`nav-sub ${estActive ? 'active' : ''}`}
+                        aria-current={estActive ? 'page' : undefined}
+                    >
+                        <span className="nav-dot" aria-hidden="true" />
+                        <span>{file.label}</span>
+                        <span
+                            className={`nav-sub-count ${compte === 0 ? 'is-zero' : ''}`}
+                            aria-label={compte === undefined ? 'chargement' : `${compte} dossier(s)`}
+                        >
+                            {compte ?? '·'}
+                        </span>
+                    </Link>
+                );
+            })}
+        </div>
+    );
+}
+
+/** Lit la file affichée dans l'URL ; isolé pour que la barre latérale reste rendue sans attendre l'URL. */
+function SousFilesSelonUrl({ compteurs }: { compteurs: CompteursAttente }) {
+    const params = useSearchParams();
+    return <SousFiles compteurs={compteurs} fileActive={trouverFileAttente(params.get('file')).key} />;
+}
+
+/** Entrée « Dossiers en attente » : total visible en permanence, files détaillées en dessous. */
+function MenuAttente({ surPageAttente }: { surPageAttente: boolean }) {
+    const compteurs = useCompteursAttente();
+    const total = totalCompteurs(compteurs);
+    return (
+        <>
+            <Link
+                href="/attente"
+                className={`nav-item ${surPageAttente ? 'active' : ''}`}
+                aria-current={surPageAttente ? 'page' : undefined}
+            >
+                <span aria-hidden="true" style={{ display: 'flex' }}><Clock size={ICON_SIZE} /></span>
+                <span>Dossiers en attente</span>
+                {total !== null && total > 0 && (
+                    <span className="nav-count tabular" aria-label={`${total} dossier(s) en attente`}>{total}</span>
+                )}
+            </Link>
+            {surPageAttente ? (
+                <Suspense fallback={<SousFiles compteurs={compteurs} fileActive={null} />}>
+                    <SousFilesSelonUrl compteurs={compteurs} />
+                </Suspense>
+            ) : (
+                <SousFiles compteurs={compteurs} fileActive={null} />
+            )}
+        </>
+    );
 }
 
 const Sidebar = () => {
@@ -64,12 +113,12 @@ const Sidebar = () => {
     return (
         <aside className="sidebar" aria-label="Navigation principale">
             <div className="sidebar-brand">
-                <div className="sidebar-brand-mark">
-                    <Image src="/logo-agl.png" alt="AGL" width={32} height={20} style={{ objectFit: 'contain' }} priority />
+                <div className="sidebar-brand-plate">
+                    <Image src="/logo-agl.png" alt="AGL, Africa Global Logistics" width={90} height={56} style={{ objectFit: 'contain' }} priority />
                 </div>
-                <div>
-                    <div className="sidebar-brand-name">Suivi Caution</div>
-                    <div className="sidebar-brand-sub">DSM · v2.0</div>
+                <div className="sidebar-brand-name">
+                    Suivi Caution
+                    <span className="sidebar-brand-sub">DSM · v2.0</span>
                 </div>
             </div>
 
@@ -93,7 +142,7 @@ const Sidebar = () => {
                 {canReadAttente && (
                     <>
                         <div className="sidebar-section-label">Suivi</div>
-                        <LienAttente estActif={pathname === '/attente'} />
+                        <MenuAttente surPageAttente={pathname === '/attente'} />
                     </>
                 )}
 
@@ -112,17 +161,14 @@ const Sidebar = () => {
                 )}
             </nav>
 
-            <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: 'var(--space-3)' }}>
-                <div className="sidebar-user">
-                    <div className="sidebar-avatar" aria-hidden="true">{getInitials(user.username)}</div>
-                    <div style={{ minWidth: 0 }}>
-                        <div className="sidebar-user-name" title={user.username}>{user.username}</div>
-                        <div className="sidebar-user-role">{user.role.toLowerCase()}</div>
-                    </div>
+            <div className="sidebar-user">
+                <div className="sidebar-avatar" aria-hidden="true">{getInitials(user.username)}</div>
+                <div style={{ minWidth: 0 }}>
+                    <div className="sidebar-user-name" title={user.username}>{user.username}</div>
+                    <div className="sidebar-user-role">{user.role.toLowerCase()}</div>
                 </div>
-                <button type="button" onClick={logout} className="nav-item" style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}>
+                <button type="button" onClick={logout} className="sidebar-logout" title="Déconnexion" aria-label="Déconnexion">
                     <LogOut size={ICON_SIZE} aria-hidden="true" />
-                    <span>Déconnexion</span>
                 </button>
             </div>
         </aside>

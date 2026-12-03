@@ -24,18 +24,20 @@
 }
 
 .attente-onglet:hover {
-  border-color: var(--border-strong);
+  border-color: var(--file);
   color: var(--text);
 }
 
 .attente-onglet:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--file);
+  outline-offset: 2px;
 }
 
+/* Onglet actif : bordure complète et fond teintés de la couleur de la file */
 .attente-onglet.is-active {
-  border-color: var(--accent);
-  box-shadow: inset 0 -3px 0 var(--accent), var(--shadow-card);
+  border-color: var(--file);
+  background: var(--file-bg);
+  box-shadow: inset 0 0 0 1px var(--file), 0 4px 14px color-mix(in srgb, var(--file) 22%, transparent);
   color: var(--text-strong);
 }
 
@@ -47,11 +49,29 @@
   font-weight: 600;
 }
 
+.attente-onglet-chip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--file-bg);
+  color: var(--file-fg);
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.attente-onglet.is-active .attente-onglet-chip {
+  background: var(--file);
+  color: #ffffff;
+}
+
 .attente-onglet-compte {
   font-size: var(--fs-lg);
   font-weight: 700;
   line-height: 1;
-  color: var(--text-strong);
+  color: var(--file-fg);
 }
 
 .attente-onglet.is-empty .attente-onglet-compte {
@@ -80,7 +100,7 @@
 }
 
 .attente-description strong {
-  color: var(--text-strong);
+  color: var(--file-fg);
 }
 
 .attente-barre {
@@ -246,9 +266,8 @@
   padding: var(--space-3) var(--space-4);
   background: var(--surface);
   border: 1px solid var(--accent-border);
-  border-left: 4px solid var(--accent);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-overlay);
+  box-shadow: 0 0 0 1px var(--accent-border), var(--shadow-overlay);
   animation: attente-apparition var(--duration) var(--ease);
 }
 

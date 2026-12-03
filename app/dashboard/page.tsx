@@ -25,18 +25,25 @@ interface StatsData {
 /** Au-delà de ce délai moyen (en jours) une étape est signalée comme à surveiller. */
 const STEP_DELAY_ALERT_DAYS = 5;
 
-const STEP_NAMES = [
-    'Traitement réception',
-    'Traitement armateur',
-    'Sce détention',
-    'Mise en litige',
-    'Traitement des avoirs',
-    'Mise au recouvrement',
-    '1ère signature',
-    '2ème signature',
-    'Pièce de caisse',
-    'Comptabilité',
+/**
+ * Étapes dans l'ordre renvoyé par /api/dashboard/stats, chacune avec la couleur nacre
+ * de sa file d'attente (data-file) ; les étapes sans file prennent le bleu AGL neutre.
+ */
+const STEPS: { name: string; file: string }[] = [
+    { name: 'Traitement réception', file: 'neutre' },
+    { name: 'Traitement armateur', file: 'armateur' },
+    { name: 'Sce détention', file: 'detention' },
+    { name: 'Mise en litige', file: 'detention' },
+    { name: 'Traitement des avoirs', file: 'avoir' },
+    { name: 'Mise au recouvrement', file: 'recouvrement' },
+    { name: '1ère signature', file: 'signature1' },
+    { name: '2ème signature', file: 'signature2' },
+    { name: 'Pièce de caisse', file: 'neutre' },
+    { name: 'Comptabilité', file: 'neutre' },
 ];
+
+/** Largeur minimale d'une barre non nulle, pour qu'un délai d'un jour reste visible. */
+const MIN_BAR_PERCENT = 3;
 
 const numberFormat = new Intl.NumberFormat('fr-FR');
 
@@ -144,9 +151,9 @@ export default function Dashboard() {
             <SectionHeading title={`Mois en cours · ${monthLabel}`} />
             <div className="stat-grid">
                 <ShareTile label="Dossiers reçus" value={cards?.totalDossiers} />
-                <ShareTile label="Dossiers en avoir" value={cards?.countAvoir} total={cards?.totalDossiers} />
-                <ShareTile label="Transmis à la compta" value={cards?.countCompta} total={cards?.totalDossiers} />
-                <ShareTile label="Chèques disponibles" value={cards?.countCheque} total={cards?.totalDossiers} />
+                <ShareTile label="Dossiers en avoir" value={cards?.countAvoir} total={cards?.totalDossiers} file="avoir" />
+                <ShareTile label="Transmis à la compta" value={cards?.countCompta} total={cards?.totalDossiers} file="signature1" />
+                <ShareTile label="Chèques disponibles" value={cards?.countCheque} total={cards?.totalDossiers} file="signature2" />
             </div>
 
             <SectionHeading title="Vue globale · ensemble des dossiers en base" />
@@ -180,24 +187,9 @@ export default function Dashboard() {
                             Temps moyen par étape
                             <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>· {monthLabel}</span>
                         </h2>
-                        <ol style={{ listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 'var(--space-2)' }}>
-                            {stats?.stepAverages?.map((avg: number, index: number) => (
-                                <li key={STEP_NAMES[index] ?? index} style={{
-                                    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                                    padding: 'var(--space-2) var(--space-3)',
-                                    border: '1px solid var(--border)', borderRadius: 'var(--radius-control)',
-                                    background: 'var(--surface-muted)',
-                                }}>
-                                    <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text)' }}>
-                                        <span className="tabular" style={{ color: 'var(--text-subtle)', marginRight: 'var(--space-2)' }}>{index + 1}.</span>
-                                        {STEP_NAMES[index]}
-                                    </span>
-                                    <Badge tone={getStepTone(avg)} className="tabular">{avg} j</Badge>
-                                </li>
-                            ))}
-                        </ol>
-                        <p style={{ marginTop: 'var(--space-3)', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
-                            En orange : délai moyen supérieur à {STEP_DELAY_ALERT_DAYS} jours.
+                        <StepBars averages={stats?.stepAverages ?? []} />
+                        <p style={{ marginTop: 'var(--space-4)', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
+                            Chaque barre prend la couleur de sa file d&apos;attente. Valeur en orange : délai moyen supérieur à {STEP_DELAY_ALERT_DAYS} jours.
                         </p>
                     </section>
 
@@ -211,6 +203,28 @@ export default function Dashboard() {
                 </div>
             )}
         </div>
+    );
+}
+
+/** Temps moyen par étape en barres horizontales, à l'échelle de l'étape la plus longue. */
+function StepBars({ averages }: { averages: number[] }) {
+    const max = Math.max(0, ...averages);
+    return (
+        <ol className="step-bars">
+            {STEPS.map((step, index) => {
+                const avg = averages[index] ?? 0;
+                const percent = max > 0 && avg > 0 ? Math.max(MIN_BAR_PERCENT, (avg / max) * 100) : 0;
+                return (
+                    <li key={step.name} className="step-bar" data-file={step.file}>
+                        <span className="step-bar-name">{step.name}</span>
+                        <span className="step-bar-track" aria-hidden="true">
+                            <span className="step-bar-fill" style={{ width: `${percent}%` }} />
+                        </span>
+                        <Badge tone={getStepTone(avg)} className="tabular step-bar-value">{avg} j</Badge>
+                    </li>
+                );
+            })}
+        </ol>
     );
 }
 
@@ -243,13 +257,13 @@ function StatCard({ label, value, icon }: { label: string; value: string; icon: 
 }
 
 /** Indicateur « x sur total » avec barre de proportion. Sans total : simple compteur. */
-function ShareTile({ label, value, total }: { label: string; value?: number; total?: number }) {
+function ShareTile({ label, value, total, file = 'neutre' }: { label: string; value?: number; total?: number; file?: string }) {
     const hasTotal = total !== undefined;
     const ratio = hasTotal && value !== undefined && total > 0 ? Math.min(value / total, 1) : 0;
     const percent = Math.round(ratio * 100);
 
     return (
-        <div className="stat-card" style={{ padding: 'var(--space-4) var(--space-6)' }}>
+        <div className="stat-card" data-file={file} style={{ padding: 'var(--space-4) var(--space-6)' }}>
             <div className="stat-label">{label}</div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
                 <span className="stat-value" style={{ marginTop: 0 }}>{formatCount(value)}</span>
@@ -266,9 +280,9 @@ function ShareTile({ label, value, total }: { label: string; value?: number; tot
                     aria-valuemax={100}
                     aria-valuenow={percent}
                     aria-label={`${label} : ${percent} %`}
-                    style={{ marginTop: 'var(--space-3)', height: '4px', borderRadius: '2px', background: 'var(--gray-100)', overflow: 'hidden' }}
+                    style={{ marginTop: 'var(--space-3)', height: '6px', borderRadius: '3px', background: 'var(--file-bg)', overflow: 'hidden' }}
                 >
-                    <div style={{ width: `${percent}%`, height: '100%', background: 'var(--brand-500)' }} />
+                    <div style={{ width: `${percent}%`, height: '100%', borderRadius: '3px', background: 'var(--file)' }} />
                 </div>
             )}
         </div>

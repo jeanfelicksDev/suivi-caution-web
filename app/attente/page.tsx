@@ -62,11 +62,12 @@ function PageAttente() {
                             href={`/attente?file=${file.key}`}
                             replace
                             scroll={false}
+                            data-file={file.key}
                             className={classes}
                             aria-current={estActive ? 'page' : undefined}
                         >
                             <span className="attente-onglet-tete">
-                                <span aria-hidden="true" style={{ display: 'flex' }}>{ICONES[file.key]}</span>
+                                <span className="attente-onglet-chip" aria-hidden="true">{ICONES[file.key]}</span>
                                 {file.label}
                             </span>
                             <span className="attente-onglet-compte tabular" aria-label={compte === undefined ? 'chargement' : `${compte} dossier(s)`}>

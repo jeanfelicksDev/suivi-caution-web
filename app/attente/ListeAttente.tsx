@@ -204,7 +204,7 @@ export default function ListeAttente({ file }: { file: FileAttente }) {
 
     return (
         <>
-            <section className="attente-panneau" aria-label={`File : ${file.label}`}>
+            <section className="attente-panneau" data-file={file.key} aria-label={`File : ${file.label}`}>
                 <div className="attente-entete">
                     <p className="attente-description">
                         <strong>{file.label}</strong> · {file.description}

@@ -668,7 +668,6 @@ function HomePageInternal() {
             <section className="dossier-header animate-fade-in" aria-label={`Dossier ${formData.num_facture_caution ?? ''}`}>
               <div className="dossier-header-main">
                 <div style={{ minWidth: 0 }}>
-                  <div className="dossier-header-eyebrow">Dossier de caution</div>
                   <h2 className="dossier-header-title">{formData.num_facture_caution}</h2>
                   <p className="dossier-header-meta">
                     {[formData.client_nom, formData.transitaire_nom, formData.armateur, formData.num_bl && `BL ${formData.num_bl}`].filter(Boolean).join(' · ') || 'Modification du dossier existant'}
