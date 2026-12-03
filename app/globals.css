@@ -967,6 +967,8 @@ label {
 [data-file="signature1"]   { --file: var(--nacre-signature1);   --file-bg: var(--nacre-signature1-bg);   --file-fg: var(--nacre-signature1-fg); }
 [data-file="signature2"]   { --file: var(--nacre-signature2);   --file-bg: var(--nacre-signature2-bg);   --file-fg: var(--nacre-signature2-fg); }
 [data-file="neutre"]       { --file: var(--brand-500);          --file-bg: var(--brand-50);              --file-fg: var(--brand-700); }
+[data-file="neutre-fonce"] { --file: var(--brand-700);          --file-bg: var(--brand-100);             --file-fg: var(--brand-800); }
+[data-file="neutre-clair"] { --file: #8ea6c9;                   --file-bg: var(--brand-50);              --file-fg: var(--brand-600); }
 
 /* ==========================================================================
    Indicateurs (tableau de bord)
@@ -1008,7 +1010,7 @@ label {
 .step-bars {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
   gap: var(--space-3) var(--space-8);
 }
 

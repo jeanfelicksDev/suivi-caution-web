@@ -1,0 +1,466 @@
+/* ==========================================================================
+   Tableau de bord : sections, blocs d'indicateurs, classements, graphiques
+   ========================================================================== */
+
+/* Navigation entre sections, collée en haut de l'écran */
+.dash-nav {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  margin: 0 calc(-1 * var(--space-2)) var(--space-6);
+  padding: var(--space-2);
+  background: color-mix(in srgb, var(--surface-page) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.dash-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.dash-nav a:hover {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.dash-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dash-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+  scroll-margin-top: 4.5rem;
+}
+
+.dash-section-entete {
+  margin-bottom: var(--space-1);
+}
+
+.dash-section-titre {
+  font-size: var(--fs-lg);
+  color: var(--brand-700);
+}
+
+.dash-section-intro {
+  margin-top: var(--space-1);
+  max-width: 72ch;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.dash-grille-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.dash-grille-interne {
+  margin-top: var(--space-4);
+}
+
+/* Bloc d'indicateur */
+.dash-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.dash-bloc-titre {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.dash-sous-titre {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.dash-note {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.dash-vide {
+  padding: var(--space-3) 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* Chiffre principal */
+.dash-chiffre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.dash-chiffre-valeur {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--brand-700);
+}
+
+.dash-chiffre-valeur.is-alerte { color: var(--warning-fg); }
+.dash-chiffre-valeur.is-bon { color: var(--success-fg); }
+
+.dash-chiffre-unite {
+  margin-left: var(--space-2);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.dash-chiffre-contexte {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.dash-delta { font-weight: 700; }
+.dash-delta.is-alerte { color: var(--warning-fg); }
+.dash-delta.is-bon { color: var(--success-fg); }
+
+.dash-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.dash-cote-a-cote {
+  display: grid;
+  grid-template-columns: minmax(180px, auto) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-6);
+}
+
+/* Barre empilée de l'encours et sa légende */
+.dash-empile {
+  display: flex;
+  height: 14px;
+  gap: 2px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.dash-empile span {
+  min-width: 3px;
+  background: var(--file);
+}
+
+.dash-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  list-style: none;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.dash-legende li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dash-legende .tabular {
+  color: var(--text-muted);
+}
+
+.dash-legende-trait {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--file);
+}
+
+/* Classement en barres */
+.dash-classement {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.dash-classement li {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) minmax(4.5rem, auto);
+  align-items: center;
+  column-gap: var(--space-3);
+  font-size: var(--fs-sm);
+}
+
+.dash-classement li.is-attenue {
+  opacity: 0.55;
+}
+
+.dash-classement-libelle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.dash-classement-piste {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--file-bg);
+  overflow: hidden;
+}
+
+.dash-classement-piste span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--file);
+}
+
+.dash-classement-valeur {
+  justify-self: end;
+  font-weight: 700;
+  color: var(--file-fg);
+}
+
+.dash-classement-detail {
+  grid-column: 2 / -1;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* Listes de dossiers */
+.dash-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.dash-liste .data-table td,
+.dash-liste .data-table th {
+  padding: 0.45rem 0.6rem;
+}
+
+.dash-liste-num a,
+a.dash-liste-num {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.dash-liste-plus {
+  align-self: flex-start;
+}
+
+/* Petits histogrammes en colonnes */
+.dash-colonnes {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  height: 110px;
+}
+
+.dash-colonne {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dash-colonne-barre {
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--file);
+  transition: height var(--duration) var(--ease);
+}
+
+.dash-colonne:hover .dash-colonne-barre {
+  background: var(--file-fg);
+}
+
+.dash-colonne-libelle {
+  overflow: hidden;
+  font-size: 0.625rem;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+/* Pyramide des âges : carte de chaleur aux couleurs de chaque file */
+.dash-pyramide {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: var(--fs-sm);
+}
+
+.dash-pyramide th {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.dash-pyramide th[scope="row"] {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dash-pyramide th[scope="row"] a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.dash-pyramide th[scope="row"] a:hover {
+  color: var(--file-fg);
+}
+
+.dash-pyramide td {
+  padding: 0.6rem;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--file-fg);
+  background: color-mix(in srgb, var(--file) calc(var(--intensite, 0) * 100%), var(--surface-muted));
+}
+
+.dash-pyramide td.is-fonce {
+  color: #ffffff;
+}
+
+.dash-pyramide .dash-pyramide-total {
+  background: transparent;
+  color: var(--text-strong);
+}
+
+/* Graphique des flux */
+.dash-flux {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dash-flux svg {
+  width: 100%;
+  height: auto;
+}
+
+.dash-flux-grille {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.dash-flux-axe {
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+/* Contrôles de qualité */
+.dash-controles {
+  list-style: none;
+  padding: 0;
+}
+
+.dash-controle + .dash-controle {
+  border-top: 1px solid var(--border);
+}
+
+.dash-controle-entete {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dash-controle-entete:disabled {
+  cursor: default;
+}
+
+.dash-controle-entete:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.dash-controle.is-anomalie .dash-controle-entete:hover {
+  background: var(--surface-muted);
+}
+
+.dash-controle-texte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.dash-controle-texte strong {
+  color: var(--text-strong);
+  font-size: var(--fs-base);
+}
+
+.dash-controle-exemples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  list-style: none;
+  padding: 0 var(--space-4) var(--space-3) 3.25rem;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.dash-controle-exemples li {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* État de chargement ou d'erreur des indicateurs */
+.dash-etat {
+  margin-top: var(--space-8);
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .dash-cote-a-cote,
+  .dash-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,11 +1,30 @@
 'use client';
 
 import React, { useState } from 'react';
-import { LayoutDashboard, TrendingUp, Users, Clock, RotateCcw, CalendarDays, Briefcase, Filter } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, Users, Clock, RotateCcw, Briefcase, Filter, Loader2 } from 'lucide-react';
 import ArmateurSelect from '@/app/components/ArmateurSelect';
-import MonthlyChart from '@/app/components/MonthlyChart';
 import { Badge } from '@/app/components/ui/Badge';
 import type { BadgeTone } from '@/app/components/ui/Badge';
+import { useIndicateurs } from './useIndicateurs';
+import type { EtatIndicateurs } from './useIndicateurs';
+import { Section } from './composants';
+import { SectionArgent } from './SectionArgent';
+import { SectionDelais } from './SectionDelais';
+import { SectionStock } from './SectionStock';
+import { SectionRisques } from './SectionRisques';
+import { SectionPortail, SectionQualite } from './SectionPortailQualite';
+import './dashboard.css';
+
+/** Ancres de la barre de navigation, dans l'ordre des sections. */
+const SECTIONS = [
+    { id: 'vue', label: "Vue d'ensemble" },
+    { id: 'argent', label: 'Argent' },
+    { id: 'delais', label: 'Délais' },
+    { id: 'stock', label: 'Stock' },
+    { id: 'risques', label: 'Risques' },
+    { id: 'portail', label: 'Portail client' },
+    { id: 'qualite', label: 'Qualité des données' },
+];
 
 interface StatsData {
     avgGlobal: number;
@@ -105,6 +124,8 @@ export default function Dashboard() {
     const monthLabel = currentMonthName.charAt(0).toUpperCase() + currentMonthName.slice(1);
     const cards = stats?.statsCards;
     const globalCards = globalStats?.statsCards;
+    const indicateurs = useIndicateurs(appliedFilters);
+    const anomalies = indicateurs.statut === 'pret' ? indicateurs.donnees.qualite.reduce((s, c) => s + c.nb, 0) : 0;
 
     return (
         <div className="container" style={{ paddingBottom: 'var(--space-8)' }}>
@@ -148,61 +169,73 @@ export default function Dashboard() {
                 </div>
             </header>
 
-            <SectionHeading title={`Mois en cours · ${monthLabel}`} />
-            <div className="stat-grid">
-                <ShareTile label="Dossiers reçus" value={cards?.totalDossiers} />
-                <ShareTile label="Dossiers en avoir" value={cards?.countAvoir} total={cards?.totalDossiers} file="avoir" />
-                <ShareTile label="Transmis à la compta" value={cards?.countCompta} total={cards?.totalDossiers} file="signature1" />
-                <ShareTile label="Chèques disponibles" value={cards?.countCheque} total={cards?.totalDossiers} file="signature2" />
-            </div>
+            <nav className="dash-nav" aria-label="Sections du tableau de bord">
+                {SECTIONS.map(s => (
+                    <a key={s.id} href={`#${s.id}`}>
+                        {s.label}
+                        {s.id === 'qualite' && anomalies > 0 && <Badge tone="danger" className="tabular">{anomalies}</Badge>}
+                    </a>
+                ))}
+            </nav>
 
-            <SectionHeading title="Vue globale · ensemble des dossiers en base" />
-            <div className="stat-grid">
-                <StatCard label="Dossiers reçus" value={formatCount(globalCards?.totalDossiers)} icon={<LayoutDashboard size={18} />} />
-                <StatCard label="Dossiers en traitement" value={formatCount(globalCards?.actifs)} icon={<Briefcase size={18} />} />
-                <StatCard label="Taux de dossiers traités" value={globalCards ? `${globalCards.tauxRetour} %` : '—'} icon={<TrendingUp size={18} />} />
-                <StatCard label="Clients et transitaires" value={formatCount(globalCards?.clientsUniques)} icon={<Users size={18} />} />
-            </div>
-
-            {globalStats && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-                    <div className="grid grid-cols-2">
-                        <DelayCard
-                            icon={<CalendarDays size={18} />}
-                            title="Délai moyen en jours calendaires"
-                            detail="De la réception à la transmission compta, week-ends et jours fériés inclus."
-                            days={globalStats.avgGlobal}
-                        />
-                        <DelayCard
-                            icon={<Clock size={18} />}
-                            title="Délai moyen en jours ouvrables"
-                            detail="De la réception à la compta, hors week-ends, jours fériés et suspensions."
-                            days={globalStats.avgAgent}
-                        />
-                    </div>
-
-                    <section className="card" aria-labelledby="titre-etapes">
-                        <h2 id="titre-etapes" className="section-title">
-                            <Clock size={16} aria-hidden="true" />
-                            Temps moyen par étape
-                            <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>· {monthLabel}</span>
-                        </h2>
-                        <StepBars averages={stats?.stepAverages ?? []} />
-                        <p style={{ marginTop: 'var(--space-4)', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
-                            Chaque barre prend la couleur de sa file d&apos;attente. Valeur en orange : délai moyen supérieur à {STEP_DELAY_ALERT_DAYS} jours.
-                        </p>
-                    </section>
-
-                    <section className="card" aria-labelledby="titre-evolution">
-                        <h2 id="titre-evolution" className="section-title">
-                            <TrendingUp size={16} aria-hidden="true" />
-                            Évolution mensuelle · 12 derniers mois
-                        </h2>
-                        <MonthlyChart armateur={appliedFilters.armateur} />
-                    </section>
+            <Section id="vue" titre="Vue d'ensemble" intro="Les volumes du mois en cours et de toute la base.">
+                <SectionHeading title={`Mois en cours · ${monthLabel}`} />
+                <div className="stat-grid">
+                    <ShareTile label="Dossiers reçus" value={cards?.totalDossiers} />
+                    <ShareTile label="Dossiers en avoir" value={cards?.countAvoir} total={cards?.totalDossiers} file="avoir" />
+                    <ShareTile label="Transmis à la compta" value={cards?.countCompta} total={cards?.totalDossiers} file="signature1" />
+                    <ShareTile label="Chèques disponibles" value={cards?.countCheque} total={cards?.totalDossiers} file="signature2" />
                 </div>
-            )}
+
+                <SectionHeading title="Vue globale · ensemble des dossiers en base" />
+                <div className="stat-grid" style={{ marginBottom: 0 }}>
+                    <StatCard label="Dossiers reçus" value={formatCount(globalCards?.totalDossiers)} icon={<LayoutDashboard size={18} />} />
+                    <StatCard label="Dossiers en traitement" value={formatCount(globalCards?.actifs)} icon={<Briefcase size={18} />} />
+                    <StatCard label="Taux de dossiers traités" value={globalCards ? `${globalCards.tauxRetour} %` : '—'} icon={<TrendingUp size={18} />} />
+                    <StatCard label="Clients et transitaires" value={formatCount(globalCards?.clientsUniques)} icon={<Users size={18} />} />
+                </div>
+            </Section>
+
+            <Indicateurs etat={indicateurs} etapes={(
+                <section className="card" aria-labelledby="titre-etapes">
+                    <h3 id="titre-etapes" className="section-title">
+                        <Clock size={16} aria-hidden="true" />
+                        Temps moyen par étape
+                        <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>· {monthLabel}</span>
+                    </h3>
+                    <StepBars averages={stats?.stepAverages ?? []} />
+                    <p style={{ marginTop: 'var(--space-4)', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
+                        Moyennes du mois en cours. Chaque barre prend la couleur de sa file d&apos;attente. Valeur en orange : délai moyen supérieur à {STEP_DELAY_ALERT_DAYS} jours.
+                    </p>
+                </section>
+            )} />
         </div>
+    );
+}
+
+/** Sections calculées par /api/dashboard/indicateurs, avec leurs états de chargement et d'erreur. */
+function Indicateurs({ etat, etapes }: { etat: EtatIndicateurs; etapes: React.ReactNode }) {
+    if (etat.statut === 'chargement') {
+        return (
+            <div className="dash-etat" role="status">
+                <Loader2 size={24} className="animate-spin" aria-hidden="true" />
+                <p>Calcul des indicateurs sur l&apos;ensemble des dossiers…</p>
+            </div>
+        );
+    }
+    if (etat.statut === 'erreur') {
+        return <div className="card dash-etat" role="alert">{etat.message} Rechargez la page pour réessayer.</div>;
+    }
+    const { donnees } = etat;
+    return (
+        <>
+            <SectionArgent argent={donnees.argent} />
+            <SectionDelais delais={donnees.delais} etapes={etapes} />
+            <SectionStock stock={donnees.stock} />
+            <SectionRisques risques={donnees.risques} />
+            <SectionPortail portail={donnees.portail} />
+            <SectionQualite qualite={donnees.qualite} />
+        </>
     );
 }
 
@@ -285,22 +318,6 @@ function ShareTile({ label, value, total, file = 'neutre' }: { label: string; va
                     <div style={{ width: `${percent}%`, height: '100%', borderRadius: '3px', background: 'var(--file)' }} />
                 </div>
             )}
-        </div>
-    );
-}
-
-function DelayCard({ icon, title, detail, days }: { icon: React.ReactNode; title: string; detail: string; days: number }) {
-    return (
-        <div className="card">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-                <span aria-hidden="true" style={{ display: 'flex', color: 'var(--accent)' }}>{icon}</span>
-                <h3 style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--text)' }}>{title}</h3>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
-                <span className="tabular" style={{ fontSize: '2.5rem', fontWeight: 700, color: 'var(--text-strong)', lineHeight: 1 }}>{days}</span>
-                <span style={{ fontSize: 'var(--fs-md)', color: 'var(--text-muted)' }}>jours</span>
-            </div>
-            <p style={{ marginTop: 'var(--space-2)', fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>{detail}</p>
         </div>
     );
 }
