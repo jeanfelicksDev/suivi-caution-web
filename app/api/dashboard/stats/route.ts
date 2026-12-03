@@ -127,6 +127,7 @@ export async function GET(request: Request) {
                 date_cheque: true,
                 date_cloture: true,
                 client_nom: true,
+                transitaire_nom: true,
                 date_retour_compta: true,
             } as any
         }) as any);
@@ -277,7 +278,11 @@ export async function GET(request: Request) {
         let countCheque = 0;
 
         dossiers.forEach((d: any) => {
-            if (d.client_nom) clientsUniques.add(d.client_nom);
+            // La tuile s'intitule « Clients et transitaires » : on compte les deux, sans doublon de nom
+            for (const nom of [d.client_nom, d.transitaire_nom]) {
+                const normalise = typeof nom === 'string' ? nom.trim().toUpperCase() : '';
+                if (normalise) clientsUniques.add(normalise);
+            }
 
             // Dossier est considéré "traité" s'il a atteint l'un des stades de paiement/clôture
             if (d.date_cheque || d.date_cloture) dosCaches++;
