@@ -1,0 +1,80 @@
+/* Bouton « Enregistrer » flottant et déplaçable (fiche dossier) */
+.enregistrer-flottant {
+  position: fixed;
+  z-index: 150;
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--radius-pill);
+  background: var(--roi-600);
+  box-shadow: 0 2px 6px rgba(10, 25, 54, 0.25), 0 10px 28px rgba(41, 85, 211, 0.35);
+  transition: box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+  touch-action: none;
+  user-select: none;
+}
+
+.enregistrer-flottant:hover {
+  box-shadow: 0 3px 8px rgba(10, 25, 54, 0.28), 0 14px 34px rgba(41, 85, 211, 0.42);
+}
+
+.enregistrer-flottant.is-deplace {
+  transform: scale(1.04);
+  box-shadow: 0 6px 14px rgba(10, 25, 54, 0.3), 0 20px 44px rgba(41, 85, 211, 0.45);
+  transition: none;
+}
+
+.enregistrer-flottant button {
+  display: flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.enregistrer-flottant button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
+  border-radius: var(--radius-pill);
+}
+
+.enregistrer-flottant-poignee {
+  padding: 0 0.35rem 0 0.75rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: rgba(255, 255, 255, 0.75) !important;
+  cursor: grab !important;
+}
+
+.enregistrer-flottant-poignee:hover {
+  color: #ffffff !important;
+}
+
+.enregistrer-flottant.is-deplace .enregistrer-flottant-poignee {
+  cursor: grabbing !important;
+}
+
+.enregistrer-flottant-action {
+  gap: var(--space-2);
+  padding: 0.8rem 1.4rem 0.8rem 0.9rem;
+  font-size: var(--fs-base);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.enregistrer-flottant-action:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.enregistrer-flottant-action:disabled {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enregistrer-flottant,
+  .enregistrer-flottant.is-deplace {
+    transition: none;
+    transform: none;
+  }
+}

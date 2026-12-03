@@ -17,6 +17,7 @@ import ArmateurSelect from '@/app/components/ArmateurSelect';
 import PartenaireCombobox from '@/app/components/PartenaireCombobox';
 import PartenaireModal from '@/app/components/PartenaireModal';
 import FormattedNumberInput from '@/app/components/FormattedNumberInput';
+import EnregistrerFlottant from '@/app/components/EnregistrerFlottant';
 import { useAuth } from '@/app/components/AuthProvider';
 import { useFeedback } from '@/app/components/ui/Toast';
 import { formatNumber } from '@/app/lib/format';
@@ -996,6 +997,8 @@ function HomePageInternal() {
           </>
         )}
       </main>
+
+      {isExisting && canWrite && <EnregistrerFlottant onEnregistrer={doSave} estEnCours={saving} />}
 
       {showFicheAvoir && <FicheAvoir dossier={formData} onClose={() => setShowFicheAvoir(false)} />}
       
