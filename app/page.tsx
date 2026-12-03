@@ -2,7 +2,7 @@
 
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Search, FilePlus, Save, RotateCcw, AlertCircle,
   CheckCircle2, Trash2, X, AlertTriangle, RefreshCw,
@@ -403,6 +403,8 @@ function HomePageInternal() {
   const [isOpeningPdf, setIsOpeningPdf] = useState(false);
 
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const champRecherche = React.useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetch('/api/dashboard/stats')
@@ -491,9 +493,14 @@ function HomePageInternal() {
 
     if (!searchFacture.trim()) return;
 
+    // Recharger le dossier déjà ouvert (après un enregistrement, une détention, un recouvrement)
+    // ne doit pas le masquer : la fiche reste affichée jusqu'à l'arrivée des données à jour.
+    const rechargeDossierOuvert = searchResult?.found === true
+      && searchFacture.trim().toUpperCase() === (formData.num_facture_caution ?? '').toUpperCase();
+
     setLoading(true);
     setError(null);
-    setSearchResult(null);
+    if (!rechargeDossierOuvert) setSearchResult(null);
     try {
       const res = await fetch(`/api/dossier/${searchFacture.trim()}`);
       if (!res.ok) throw new Error();
@@ -549,7 +556,19 @@ function HomePageInternal() {
     }));
   };
 
-  const doSave = async () => {
+  /** Ferme le dossier et revient à l'écran de recherche, champ prêt pour le numéro suivant. */
+  const retourALaRecherche = () => {
+    doReset();
+    if (searchParams.get('facture')) router.replace('/', { scroll: false });
+    window.scrollTo({ top: 0 });
+    requestAnimationFrame(() => champRecherche.current?.focus());
+  };
+
+  /**
+   * Enregistre le dossier. Par défaut la fiche reste ouverte et se recharge ;
+   * avec retourRecherche (bouton flottant), on revient à l'écran de recherche une fois l'enregistrement réussi.
+   */
+  const doSave = async ({ retourRecherche = false }: { retourRecherche?: boolean } = {}) => {
     const finalData = { ...formData };
     if (finalData.date_cheque) {
       finalData.date_cloture = finalData.date_cheque;
@@ -566,7 +585,10 @@ function HomePageInternal() {
         },
         body: JSON.stringify(finalData),
       });
-      if (res.ok) {
+      if (res.ok && retourRecherche) {
+        showNotif('success', `Dossier ${formData.num_facture_caution} enregistré.`);
+        retourALaRecherche();
+      } else if (res.ok) {
         showNotif('success', 'Dossier mis à jour avec succès.');
         setFormData(finalData);
         await doSearch(formData.num_facture_caution || '');
@@ -646,6 +668,7 @@ function HomePageInternal() {
                 <Search size={16} aria-hidden="true" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input
                   type="text"
+                  ref={champRecherche}
                   aria-label="Numéro de facture"
                   placeholder="Ex. : FI01202158"
                   value={numFacture}
@@ -667,7 +690,7 @@ function HomePageInternal() {
               )}
 
               {isExisting && canWrite && (
-                <button type="button" className="btn btn-primary" onClick={doSave} disabled={saving} style={{ marginLeft: 'auto' }}>
+                <button type="button" className="btn btn-primary" onClick={() => doSave()} disabled={saving} style={{ marginLeft: 'auto' }}>
                   {saving ? <RefreshCw size={16} className="animate-spin" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
                   Enregistrer les modifications
                 </button>
@@ -998,7 +1021,7 @@ function HomePageInternal() {
         )}
       </main>
 
-      {isExisting && canWrite && <EnregistrerFlottant onEnregistrer={doSave} estEnCours={saving} />}
+      {isExisting && canWrite && <EnregistrerFlottant onEnregistrer={() => doSave({ retourRecherche: true })} estEnCours={saving} />}
 
       {showFicheAvoir && <FicheAvoir dossier={formData} onClose={() => setShowFicheAvoir(false)} />}
       
