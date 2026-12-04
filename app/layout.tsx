@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import "./icones-chaudes.css";
 import AuthProvider from "@/app/components/AuthProvider";
 import DegradesIcones from "@/app/components/DegradesIcones";
 import LayoutContent from "@/app/components/LayoutContent";
 import ServiceWorkerRegistrar from "@/app/components/ServiceWorkerRegistrar";
+import InstallationApp from "@/app/components/InstallationApp";
+import { SCRIPT_CAPTURE_INSTALLATION } from "@/app/lib/installation";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -17,7 +20,6 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "Suivi Caution DSM 2.0",
   description: "Application de suivi et de gestion des cautions DSM",
-  manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -42,7 +44,11 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={`${outfit.className} ${outfit.variable}`}>
+        <Script id="capture-installation" strategy="beforeInteractive">
+          {SCRIPT_CAPTURE_INSTALLATION}
+        </Script>
         <ServiceWorkerRegistrar />
+        <InstallationApp />
         <DegradesIcones />
         <AuthProvider>
           <LayoutContent>

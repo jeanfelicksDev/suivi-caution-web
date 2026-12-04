@@ -1,0 +1,118 @@
+/* Proposition d'installation (PWA) : carte flottante en bas d'écran,
+   posée au-dessus du contenu sans bloquer la page. */
+
+.installation-app {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 3200;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  width: min(560px, calc(100vw - 24px));
+  padding: 14px 44px 14px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--roi-600);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-overlay);
+  transform: translateX(-50%);
+  animation: installation-app-entree 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.installation-app__icone {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.installation-app__texte {
+  min-width: 0;
+}
+
+.installation-app__titre {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text-strong);
+}
+
+.installation-app__aide {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.installation-app__picto {
+  vertical-align: -2px;
+  color: var(--roi-600);
+}
+
+.installation-app__actions {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.installation-app__fermer {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.installation-app__fermer:hover {
+  background: var(--surface-sunken);
+  color: var(--text-strong);
+}
+
+.installation-app__fermer:focus-visible {
+  outline: 2px solid var(--roi-600);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .installation-app {
+    grid-template-columns: auto 1fr;
+  }
+
+  .installation-app__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@keyframes installation-app-entree {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .installation-app {
+    animation: none;
+  }
+}
+
+@media print {
+  .installation-app {
+    display: none;
+  }
+}
