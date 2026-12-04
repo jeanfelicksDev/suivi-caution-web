@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Icônes chaudes et chatoyantes
+   Chaque icône lucide reçoit un des 5 dégradés définis dans DegradesIcones.tsx,
+   choisi d'après la première lettre de son nom : teintes variées, mais une icône
+   donnée garde toujours la même.
+
+   Restent inchangées :
+   - les icônes dont la couleur est fixée (prop color ou style color) : statuts, blanc ;
+   - les icônes posées sur un fond sombre ou coloré, ou porteuses d'un statut
+     (boutons pleins, en-têtes sombres, badges, toasts, alertes, texte coloré).
+   Repli : si le dégradé est introuvable (impression…), le trait reprend currentColor.
+   ========================================================================== */
+
+svg.lucide[class*=" lucide-a"] { --ic-trait: url(#ic-couchant) currentColor; }
+svg.lucide[class*=" lucide-b"] { --ic-trait: url(#ic-mangue) currentColor; }
+svg.lucide[class*=" lucide-c"] { --ic-trait: url(#ic-orchidee) currentColor; }
+svg.lucide[class*=" lucide-d"] { --ic-trait: url(#ic-corail) currentColor; }
+svg.lucide[class*=" lucide-e"] { --ic-trait: url(#ic-braise) currentColor; }
+svg.lucide[class*=" lucide-f"] { --ic-trait: url(#ic-couchant) currentColor; }
+svg.lucide[class*=" lucide-g"] { --ic-trait: url(#ic-mangue) currentColor; }
+svg.lucide[class*=" lucide-h"] { --ic-trait: url(#ic-orchidee) currentColor; }
+svg.lucide[class*=" lucide-i"] { --ic-trait: url(#ic-corail) currentColor; }
+svg.lucide[class*=" lucide-j"] { --ic-trait: url(#ic-braise) currentColor; }
+svg.lucide[class*=" lucide-k"] { --ic-trait: url(#ic-couchant) currentColor; }
+svg.lucide[class*=" lucide-l"] { --ic-trait: url(#ic-mangue) currentColor; }
+svg.lucide[class*=" lucide-m"] { --ic-trait: url(#ic-orchidee) currentColor; }
+svg.lucide[class*=" lucide-n"] { --ic-trait: url(#ic-corail) currentColor; }
+svg.lucide[class*=" lucide-o"] { --ic-trait: url(#ic-braise) currentColor; }
+svg.lucide[class*=" lucide-p"] { --ic-trait: url(#ic-couchant) currentColor; }
+svg.lucide[class*=" lucide-q"] { --ic-trait: url(#ic-mangue) currentColor; }
+svg.lucide[class*=" lucide-r"] { --ic-trait: url(#ic-orchidee) currentColor; }
+svg.lucide[class*=" lucide-s"] { --ic-trait: url(#ic-corail) currentColor; }
+svg.lucide[class*=" lucide-t"] { --ic-trait: url(#ic-braise) currentColor; }
+svg.lucide[class*=" lucide-u"] { --ic-trait: url(#ic-couchant) currentColor; }
+svg.lucide[class*=" lucide-v"] { --ic-trait: url(#ic-mangue) currentColor; }
+svg.lucide[class*=" lucide-w"] { --ic-trait: url(#ic-orchidee) currentColor; }
+svg.lucide[class*=" lucide-x"] { --ic-trait: url(#ic-corail) currentColor; }
+svg.lucide[class*=" lucide-y"] { --ic-trait: url(#ic-braise) currentColor; }
+svg.lucide[class*=" lucide-z"] { --ic-trait: url(#ic-couchant) currentColor; }
+
+svg.lucide[stroke="currentColor"]:not([style*="color"]):not(:where(.btn-primary, .btn-chaud, .btn-success, .btn-danger, .btn-on-dark, .btn-on-dark-danger, .btn-search, .enregistrer-flottant, .nd-entete, .dossier-header, .nav-item.active, .nav-sub.active, .attente-onglet.is-active, .is-fonce, .badge, .toast, [role="alert"], [style*="color: white"], [style*="color: #fff"], [style*="color: rgba(255"], [style*="color: var(--text-on-brand)"], [style*="color: var(--danger"], [style*="color: var(--success"], [style*="color: var(--warning"], [style*="color: var(--info"]) *) {
+  stroke: var(--ic-trait, currentColor);
+  transition: filter var(--duration) var(--ease);
+}
+
+/* Survol d'un élément cliquable : l'icône s'illumine d'un halo chaud */
+:is(a, button, [role="button"], summary):hover svg.lucide[stroke="currentColor"]:not([style*="color"]):not(:where(.btn-primary, .btn-chaud, .btn-success, .btn-danger, .btn-on-dark, .btn-on-dark-danger, .btn-search, .enregistrer-flottant, .nd-entete, .dossier-header, .nav-item.active, .nav-sub.active, .attente-onglet.is-active, .is-fonce, .badge, .toast, [role="alert"], [style*="color: white"], [style*="color: #fff"], [style*="color: rgba(255"], [style*="color: var(--text-on-brand)"], [style*="color: var(--danger"], [style*="color: var(--success"], [style*="color: var(--warning"], [style*="color: var(--info"]) *) {
+  filter: drop-shadow(0 0 3px rgba(249, 115, 22, 0.55)) saturate(1.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  svg.lucide { transition: none; }
+}

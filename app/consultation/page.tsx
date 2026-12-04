@@ -382,7 +382,8 @@ export default function ConsultationPage() {
         }
 
         .btn-search {
-          background: #1D3557;
+          background: var(--btn-chaud);
+          background-size: 220% 100%;
           color: white;
           border: none;
           border-radius: 18px;
@@ -394,8 +395,9 @@ export default function ConsultationPage() {
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 4px 12px rgba(29, 53, 87, 0.3);
+          box-shadow: var(--btn-chaud-ombre);
         }
+        .btn-search:hover { background-position: 100% 50%; box-shadow: var(--btn-chaud-ombre-hover); }
         .btn-search:active { transform: scale(0.98); }
 
         .error-badge {

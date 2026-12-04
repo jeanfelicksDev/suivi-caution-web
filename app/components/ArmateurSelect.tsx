@@ -86,7 +86,7 @@ export default function ArmateurSelect({ value, onChange, name = 'armateur', sty
                         onClick={() => setShowAdd(!showAdd)}
                         title="Ajouter un armateur"
                         style={{
-                            background: showAdd ? 'var(--gray-500)' : 'var(--gradient-primary, linear-gradient(135deg, var(--brand-700), var(--brand-700)))',
+                            background: showAdd ? 'var(--gray-500)' : 'var(--btn-chaud)',
                             color: 'white',
                             border: 'none',
                             borderRadius: 'var(--radius-control)',

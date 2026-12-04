@@ -148,7 +148,6 @@ export default function FicheAvoir({ dossier, onClose }: Props) {
 
     /* ── Couleurs du thème ── */
     const NAVY = '#1B2E4B';
-    const ACCENT = '#1e6fbf';
     const LIGHT_BLUE = '#e8f1fb';
     const BORDER = '#2c2c2c';
 
@@ -221,10 +220,10 @@ export default function FicheAvoir({ dossier, onClose }: Props) {
                         </div>
                         <button onClick={handlePrint} style={{
                             display: 'flex', alignItems: 'center', gap: '6px',
-                            background: ACCENT, color: 'white', border: 'none',
+                            background: 'var(--btn-chaud)', color: 'white', border: 'none',
                             borderRadius: 7, padding: '8px 16px', cursor: 'pointer',
                             fontWeight: 700, fontSize: '13px',
-                            boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+                            boxShadow: 'var(--btn-chaud-ombre)',
                             transition: 'opacity 0.2s',
                         }}>
                             <Printer size={15} /> Imprimer

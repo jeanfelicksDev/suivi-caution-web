@@ -239,7 +239,7 @@ export default function ComptaReport({ from, to, onClose }: Props) {
                         </span>
                     </div>
                     <div style={{ display: 'flex', gap: '0.75rem' }}>
-                        <button onClick={handlePrint} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: '#f97316', border: 'none' }}>
+                        <button onClick={handlePrint} className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <Printer size={18} /> Imprimer ZIP (PDF)
                         </button>
                         <button onClick={onClose} style={{ background: '#f1f5f9', border: 'none', borderRadius: '0.5rem', padding: '0.5rem', cursor: 'pointer' }}>

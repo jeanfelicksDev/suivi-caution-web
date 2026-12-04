@@ -40,6 +40,23 @@
   --nacre-signature1: #886acf;    --nacre-signature1-bg: #f4f1ff;    --nacre-signature1-fg: #5c4295;
   --nacre-signature2: #a75fb7;    --nacre-signature2-bg: #fbeefe;    --nacre-signature2-fg: #743981;
 
+  /* ---- Boutons : dégradé chaud et chatoyant « couchant » (ambre → corail → framboise).
+     Teintes foncées : texte blanc ≥ 5:1 sur chaque arrêt du dégradé.
+     Vert (succès) et rouge (danger) gardent leur sens de statut. ---- */
+  --chaud-50: #fff7ed;
+  --chaud-100: #ffedd5;
+  --chaud-200: #fed7aa;
+  --chaud-300: #fdba74;
+  --chaud-600: #c2410c;          /* blanc dessus : 5,2:1 */
+  --chaud-700: #9a3412;
+  --chaud-800: #7c2d12;
+  --framboise-600: #be185d;      /* blanc dessus : 6,0:1 */
+  --ambre-700: #b45309;          /* blanc dessus : 5,0:1 */
+  --btn-chaud: linear-gradient(120deg, var(--ambre-700) 0%, var(--chaud-600) 40%, var(--framboise-600) 75%, var(--chaud-600) 100%);
+  --btn-chaud-ombre: 0 4px 14px rgba(194, 65, 12, 0.32);
+  --btn-chaud-ombre-hover: 0 8px 22px rgba(190, 24, 93, 0.38);
+  --btn-chaud-texte: var(--chaud-600);
+
   /* ---- Neutres ---- */
   --gray-0: #ffffff;
   --gray-50: #f8fafc;
@@ -369,7 +386,13 @@ label {
   border: 1px solid transparent;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+  position: relative;
+  overflow: hidden;
+  transition: background-color var(--duration-fast) var(--ease), background-position 600ms var(--ease), border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), box-shadow var(--duration) var(--ease), transform var(--duration-fast) var(--ease);
+}
+
+.btn:focus-visible {
+  outline-color: var(--chaud-600);
 }
 
 .btn:disabled {
@@ -377,24 +400,56 @@ label {
   cursor: not-allowed;
 }
 
-.btn-primary {
-  background: var(--accent);
+/* Bouton principal : dégradé couchant, reflet qui balaie le bouton au survol */
+.btn-primary,
+.btn-chaud {
+  background: var(--btn-chaud);
+  background-size: 220% 100%;
+  background-position: 0% 50%;
   color: var(--text-on-brand);
+  box-shadow: var(--btn-chaud-ombre);
+  text-shadow: 0 1px 1px rgba(124, 45, 18, 0.35);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+.btn-primary::after,
+.btn-chaud::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.32) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-chaud:hover:not(:disabled) {
+  background-position: 100% 50%;
+  box-shadow: var(--btn-chaud-ombre-hover);
+  transform: translateY(-1px);
+}
+
+.btn-primary:hover:not(:disabled)::after,
+.btn-chaud:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform 700ms var(--ease);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-chaud:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: var(--btn-chaud-ombre);
 }
 
 .btn-secondary {
   background: var(--surface);
-  color: var(--text);
-  border-color: var(--border-strong);
+  color: var(--chaud-700);
+  border-color: var(--chaud-200);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--surface-sunken);
-  border-color: var(--gray-400);
+  background: var(--chaud-50);
+  border-color: var(--chaud-300);
+  color: var(--chaud-800);
 }
 
 .btn-success {
@@ -419,16 +474,16 @@ label {
 
 /* Bouton d'action secondaire teinté : se distingue des champs de saisie (fond blanc/gris) */
 .btn-tonal {
-  background: var(--brand-100);
-  color: var(--accent);
-  border-color: var(--brand-200);
+  background: linear-gradient(135deg, var(--chaud-50) 0%, #fdf2f8 100%);
+  color: var(--chaud-700);
+  border-color: var(--chaud-200);
   box-shadow: var(--shadow-card);
   min-width: 0;
 }
 
 .btn-tonal:hover:not(:disabled) {
-  background: var(--brand-200);
-  border-color: var(--brand-500);
+  background: linear-gradient(135deg, var(--chaud-100) 0%, #fce7f3 100%);
+  border-color: var(--chaud-300);
 }
 
 /* Libellé tronqué proprement si la colonne est étroite */
@@ -444,7 +499,7 @@ label {
   min-width: 1.5rem;
   padding: 0 0.4rem;
   border-radius: var(--radius-pill);
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--chaud-600), var(--framboise-600));
   color: var(--text-on-brand);
   font-size: var(--fs-xs);
   font-weight: 600;
@@ -454,18 +509,18 @@ label {
 }
 
 .btn-count-empty {
-  background: var(--brand-200);
-  color: var(--accent);
+  background: var(--chaud-200);
+  color: var(--chaud-700);
 }
 
 .btn-ghost {
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--chaud-700);
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--surface-sunken);
-  color: var(--text);
+  background: var(--chaud-50);
+  color: var(--chaud-800);
 }
 
 .btn-sm {
@@ -484,19 +539,19 @@ label {
   align-items: center;
   justify-content: center;
   background: var(--surface);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--chaud-200);
   border-radius: var(--radius-control);
   height: 36px;
   width: 36px;
   cursor: pointer;
-  color: var(--text-muted);
+  color: var(--chaud-600);
   padding: 0;
   transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
 }
 
 .btn-refresh:hover {
-  background: var(--surface-sunken);
-  color: var(--text);
+  background: var(--chaud-50);
+  color: var(--chaud-800);
 }
 
 /* ==========================================================================
@@ -646,14 +701,14 @@ label {
 
 /* Boutons posés sur un fond sombre */
 .btn-on-dark {
-  background: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.22), rgba(236, 72, 153, 0.18));
   color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(253, 186, 116, 0.45);
 }
 
 .btn-on-dark:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.36), rgba(236, 72, 153, 0.3));
+  border-color: rgba(253, 186, 116, 0.75);
 }
 
 .btn-on-dark-danger {

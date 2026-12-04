@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
+import "./icones-chaudes.css";
 import AuthProvider from "@/app/components/AuthProvider";
+import DegradesIcones from "@/app/components/DegradesIcones";
 import LayoutContent from "@/app/components/LayoutContent";
 import ServiceWorkerRegistrar from "@/app/components/ServiceWorkerRegistrar";
 
@@ -41,6 +43,7 @@ export default function RootLayout({
     <html lang="fr">
       <body className={`${outfit.className} ${outfit.variable}`}>
         <ServiceWorkerRegistrar />
+        <DegradesIcones />
         <AuthProvider>
           <LayoutContent>
             {children}

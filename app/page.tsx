@@ -21,6 +21,7 @@ import EnregistrerFlottant from '@/app/components/EnregistrerFlottant';
 import { useAuth } from '@/app/components/AuthProvider';
 import { useFeedback } from '@/app/components/ui/Toast';
 import { formatNumber } from '@/app/lib/format';
+import './nouveau-dossier.css';
 
 interface Dossier {
   id?: number;
@@ -172,64 +173,51 @@ function NewDossierModal({
   };
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 999,
-      background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(4px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem'
-    }}>
-      <div style={{
-        background: 'white', borderRadius: 'var(--radius-card)', width: '100%', maxWidth: '680px',
-        boxShadow: 'var(--shadow-overlay)',
-        border: '2px solid var(--accent)',
-        maxHeight: '90vh', overflowY: 'auto'
-      }}>
-        <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border)',
-          background: 'linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%)',
-          borderRadius: '1.1rem 1.1rem 0 0'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <FilePlus size={22} color="white" />
-            <div>
-              <h2 style={{ margin: 0, color: 'white', fontSize: 'var(--fs-md)', fontWeight: 700 }}>
-                Nouveau Dossier
-              </h2>
-              <p style={{ margin: 0, color: 'rgba(255,255,255,0.75)', fontSize: 'var(--fs-sm)' }}>
-                {numFacture} — Numéro non trouvé dans la base
+    <div className="nd-overlay">
+      <div className="nd-modal" role="dialog" aria-modal="true" aria-labelledby="nd-titre">
+        <header className="nd-entete">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)', minWidth: 0 }}>
+            <span className="nd-entete-icone" aria-hidden="true"><FilePlus size={22} /></span>
+            <div style={{ minWidth: 0 }}>
+              <h2 id="nd-titre">Nouveau dossier</h2>
+              <p className="nd-entete-sous-titre">
+                <span className="nd-numero">{numFacture}</span>
+                Ce dossier n&apos;existe pas encore dans la base de données.
               </p>
             </div>
           </div>
-          <button onClick={onClose} style={{
-            background: 'rgba(255,255,255,0.15)', border: 'none', color: 'white',
-            cursor: 'pointer', borderRadius: '50%', width: 36, height: 36,
-            display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}>
+          <button type="button" className="nd-fermer" onClick={onClose} aria-label="Fermer" title="Fermer">
             <X size={18} />
           </button>
-        </div>
+        </header>
 
-        <form onSubmit={handleSubmit} style={{ padding: '1.5rem' }}>
+        <form onSubmit={handleSubmit}>
+          <div className="nd-corps">
           {error && (
             <div style={{ background: 'var(--danger-bg)', border: '1px solid var(--danger-bg)', borderRadius: 'var(--radius-md)', color: 'var(--danger)', padding: '0.75rem 1rem', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: 'var(--fs-base)' }}>
               <AlertTriangle size={16} /> {error}
             </div>
           )}
 
-          <ModalSection title="PRISE EN COMPTE DE LA DEMANDE DE REMBOURSEMENT">
-            <div className="grid grid-cols-2">
-              <Field label="Type Remboursement *">
+          <ModalSection
+            title="Prise en compte de la demande de remboursement"
+            subtitle="Facture, connaissement, parties concernées et notification"
+            icon={<ClipboardList size={16} />}
+          >
+            {/* Grille 3 colonnes : tout le formulaire tient à l'écran, sans ascenseur. */}
+            <div className="grid nd-grille">
+              <Field className="nd-field" label="Type Remboursement *">
                 <input type="text" name="type_remboursement" value="CAUTION" readOnly style={{ fontWeight: 700, background: 'var(--gray-100)' }} />
               </Field>
-              <Field label="N° Facture Caution">
+              <Field className="nd-field" label="N° Facture Caution">
                 <input type="text" name="num_facture_caution" value={form.num_facture_caution || ''} onChange={handleChange} style={{ fontWeight: 700, background: 'var(--gray-100)' }} readOnly />
               </Field>
-              <Field label="Date de Facture *">
+              <Field className="nd-field" label="Date de Facture *">
                 <input type={form.date_facture ? "date" : "text"} name="date_facture" value={form.date_facture || ''} onChange={handleChange} 
                   onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !form.date_facture && (e.target.type = "text")} 
                   placeholder="JJ/MM/AAAA" className={form.date_facture ? 'has-value' : ''} required disabled={!canWrite} />
               </Field>
-              <Field label="Montant Caution (FCFA) *">
+              <Field className="nd-field" label="Montant Caution (FCFA) *">
                 <FormattedNumberInput
                   name="montant_caution"
                   value={form.montant_caution ?? null}
@@ -238,10 +226,10 @@ function NewDossierModal({
                   disabled={!canWrite}
                 />
               </Field>
-              <Field label="Numéro du BL *">
+              <Field className="nd-field" label="Numéro du BL *">
                 <input type="text" name="num_bl" value={form.num_bl || ''} onChange={handleChange} placeholder="—" required disabled={!canWrite} />
               </Field>
-              <Field label="Armateur *">
+              <Field className="nd-field" label="Armateur *">
                 <ArmateurSelect
                   value={form.armateur || ''}
                   onChange={(val) => setForm(prev => ({ ...prev, armateur: val }))}
@@ -249,12 +237,12 @@ function NewDossierModal({
                   disabled={!canWrite}
                 />
               </Field>
-              <Field label="Date de Réception *">
+              <Field className="nd-field" label="Date de Réception *">
                 <input type={form.date_reception ? "date" : "text"} name="date_reception" value={form.date_reception || ''} onChange={handleChange} 
                   onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !form.date_reception && (e.target.type = "text")} 
                   placeholder="JJ/MM/AAAA" className={form.date_reception ? 'has-value' : ''} required disabled={!canWrite} />
               </Field>
-              <Field label={
+              <Field className="nd-field" label={
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                   Nom Transitaire *
                   <input type="checkbox" name="transitaire_actif" title="transitaire actif" checked={form.transitaire_actif === 1} onChange={handleCheck} 
@@ -275,7 +263,7 @@ function NewDossierModal({
                   disabled={!canWrite}
                 />
               </Field>
-              <Field label={
+              <Field className="nd-field" label={
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                   Nom Client *
                   <input type="checkbox" name="client_actif" title="client actif" checked={form.client_actif === 1} onChange={handleCheck} 
@@ -296,19 +284,24 @@ function NewDossierModal({
                   disabled={!canWrite}
                 />
               </Field>
-              <Field label="Mandataire *">
+              <Field className="nd-field" label="Mandataire *">
                 <input type="text" name="mandataire_nom" value={form.mandataire_nom || ''} onChange={handleChange} placeholder="—" required disabled={!canWrite} />
               </Field>
-              <Field label="N° Pièce Mandataire *">
+              <Field className="nd-field" label="N° Pièce Mandataire *">
                 <input type="text" name="num_piece_mandataire" value={form.num_piece_mandataire || ''} onChange={handleChange} placeholder="—" required disabled={!canWrite} />
               </Field>
-            </div>
-          </ModalSection>
-
-          <ModalSection title="NOTIFICATION PAR EMAIL">
-            <div style={{ position: 'relative' }}>
-              <label style={{ display: 'block', fontWeight: 700, fontSize: 'var(--fs-xs)', color: 'var(--gray-900)', marginBottom: '0.15rem' }}>Email de notification (optionnel)</label>
-              <div style={{ position: 'relative' }}>
+              <div className="nd-field">
+                <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                  Email de notification
+                  {emailAutoFilled ? (
+                    <span className="nd-badge-auto" title="Email récupéré automatiquement depuis la fiche partenaire">
+                      <CheckCircle2 size={12} aria-hidden="true" /> auto
+                    </span>
+                  ) : (
+                    <span className="nd-facultatif">facultatif</span>
+                  )}
+                </label>
+                <div style={{ position: 'relative' }}>
                 <Mail size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: emailAutoFilled ? 'var(--brand-700)' : 'var(--gray-400)', transition: 'color 0.3s' }} />
                 <input
                   type="email"
@@ -322,31 +315,30 @@ function NewDossierModal({
                     transition: 'border-color 0.3s, box-shadow 0.3s'
                   }}
                   disabled={!canWrite}
+                  aria-describedby="nd-note-email"
                 />
+                </div>
               </div>
-              {emailAutoFilled ? (
-                <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--brand-700)', marginTop: '0.3rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                  <CheckCircle2 size={13} /> Email récupéré automatiquement depuis la fiche partenaire.
-                </p>
-              ) : (
-                <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--gray-400)', marginTop: '0.3rem' }}>
-                  Si renseigné, un email récapitulatif sera envoyé à cette adresse lors de la création.
-                </p>
-              )}
             </div>
           </ModalSection>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--border)' }}>
-            <button type="button" className="btn btn-secondary" onClick={onClose} style={{ padding: '0.4rem 1rem', fontSize: 'var(--fs-base)' }}>
-              <X size={15} style={{ marginRight: '0.4rem' }} /> Annuler
-            </button>
-            {canWrite && (
-              <button type="submit" className="btn btn-primary" disabled={saving} style={{ padding: '0.4rem 1rem', fontSize: 'var(--fs-base)' }}>
-                <Save size={15} style={{ marginRight: '0.4rem' }} />
-                {saving ? 'Création...' : 'Créer le dossier'}
-              </button>
-            )}
           </div>
+
+          <footer className="nd-pied">
+            <span className="nd-pied-note" id="nd-note-email">
+              Champs * obligatoires. Si un email est saisi, un récapitulatif y est envoyé à la création.
+            </span>
+            <div className="nd-pied-actions">
+              <button type="button" className="btn btn-secondary" onClick={onClose}>
+                <X size={15} aria-hidden="true" /> Annuler
+              </button>
+              {canWrite && (
+                <button type="submit" className="btn btn-primary" disabled={saving}>
+                  {saving ? <RefreshCw size={15} className="animate-spin" aria-hidden="true" /> : <Save size={15} aria-hidden="true" />}
+                  {saving ? 'Création…' : 'Créer le dossier'}
+                </button>
+              )}
+            </div>
+          </footer>
         </form>
       </div>
     </div>
@@ -653,15 +645,6 @@ function HomePageInternal() {
           padding: 'var(--space-4) 0 var(--space-3)',
           display: 'flex', flexDirection: 'column', gap: 'var(--space-3)',
         }}>
-          {estAccueil && (
-            <header style={{ maxWidth: '560px', textAlign: 'center' }}>
-              <h1 style={{ fontSize: 'var(--fs-xl)', color: 'var(--brand-700)', marginBottom: 'var(--space-2)' }}>Rechercher ou créer un dossier</h1>
-              <p style={{ fontSize: 'var(--fs-base)', color: 'var(--text-muted)' }}>
-                Saisissez le numéro de facture de caution. Si le dossier existe, sa fiche s&apos;ouvre ;
-                sinon{canWrite ? ' un formulaire de création vous est proposé' : ' vous en serez informé'}.
-              </p>
-            </header>
-          )}
           <section className="card" style={{ maxWidth: estAccueil ? '640px' : '1200px', width: '100%', margin: '0 auto', padding: 'var(--space-3) var(--space-4)' }}>
             <form onSubmit={(e) => { e.preventDefault(); doSearch(); }} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center' }} role="search">
               <div style={{ flex: 1, position: 'relative', minWidth: '200px', maxWidth: estAccueil ? 'none' : '420px' }}>
@@ -703,6 +686,17 @@ function HomePageInternal() {
               </p>
             )}
           </section>
+
+          {/* Libellé placé sous le champ de recherche. */}
+          {estAccueil && (
+            <header style={{ maxWidth: '560px', textAlign: 'center' }}>
+              <h1 style={{ fontSize: 'var(--fs-xl)', color: 'var(--brand-700)', marginBottom: 'var(--space-2)' }}>Rechercher ou créer un dossier</h1>
+              <p style={{ fontSize: 'var(--fs-base)', color: 'var(--text-muted)' }}>
+                Saisissez le numéro de facture de caution. Si le dossier existe, sa fiche s&apos;ouvre ;
+                sinon{canWrite ? ' un formulaire de création vous est proposé' : ' vous en serez informé'}.
+              </p>
+            </header>
+          )}
 
           {isExisting && (
             <section className="dossier-header animate-fade-in" aria-label={`Dossier ${formData.num_facture_caution ?? ''}`}>
@@ -1081,9 +1075,9 @@ function HomeQuickStat({ label, value, icon, color, bg }: { label: string; value
   );
 }
 
-function Field({ label, children, labelStyle }: { label: React.ReactNode; children: React.ReactNode; labelStyle?: React.CSSProperties }) {
+function Field({ label, children, labelStyle, className }: { label: React.ReactNode; children: React.ReactNode; labelStyle?: React.CSSProperties; className?: string }) {
   return (
-    <div>
+    <div className={className}>
       {label && (typeof label === 'string' ? label.trim() !== '' : true) && (
         <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', ...labelStyle }}>
           {label}
@@ -1141,16 +1135,16 @@ function Fieldset({ title, children }: { title: string; children: React.ReactNod
   );
 }
 
-const ModalSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <div style={{ marginBottom: 'var(--space-6)' }}>
-    <div style={{
-      fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--text-strong)',
-      textTransform: 'uppercase', letterSpacing: '0.04em',
-      paddingBottom: 'var(--space-2)', marginBottom: 'var(--space-4)',
-      borderBottom: '1px solid var(--border)',
-    }}>
-      {title}
+/** Section du modal « Nouveau dossier » : pastille d'icône, titre, sous-titre, corps encadré. */
+const ModalSection = ({ title, subtitle, icon, children }: { title: string; subtitle?: string; icon: React.ReactNode; children: React.ReactNode }) => (
+  <section className="nd-section">
+    <div className="nd-section-titre">
+      <span className="nd-section-numero" aria-hidden="true">{icon}</span>
+      <div>
+        <h3>{title}</h3>
+        {subtitle && <p>{subtitle}</p>}
+      </div>
     </div>
-    {children}
-  </div>
+    <div className="nd-section-corps">{children}</div>
+  </section>
 );

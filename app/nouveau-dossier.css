@@ -1,0 +1,318 @@
+/* ==========================================================================
+   Modal « Nouveau dossier »
+   Styles limités à .nd-modal : la fiche dossier garde son apparence.
+   ========================================================================== */
+
+.nd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(10, 25, 54, 0.55);
+  backdrop-filter: blur(6px);
+  animation: nd-fondu var(--duration) var(--ease);
+}
+
+.nd-modal {
+  position: relative;
+  width: 100%;
+  max-width: 1000px;
+  max-height: 94vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(10, 25, 54, 0.35), 0 4px 12px rgba(10, 25, 54, 0.12);
+  animation: nd-entree 260ms var(--ease);
+}
+
+/* ---- En-tête ---- */
+
+.nd-entete {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 1rem 1.5rem;
+  color: var(--text-on-brand);
+  background:
+    radial-gradient(circle at 92% -20%, rgba(106, 148, 244, 0.55) 0, transparent 55%),
+    linear-gradient(135deg, var(--agl-nuit) 0%, var(--roi-700) 70%, var(--roi-600) 100%);
+  overflow: hidden;
+}
+
+.nd-entete::after {
+  /* Fine trame décorative */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+  pointer-events: none;
+}
+
+.nd-entete > * { position: relative; z-index: 1; }
+
+.nd-entete-icone {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.nd-entete h2 {
+  margin: 0;
+  color: inherit;
+  font-size: var(--fs-lg);
+}
+
+.nd-entete-sous-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 0.3rem;
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.nd-numero {
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--roi-700);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.03em;
+}
+
+.nd-fermer {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: white;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+}
+
+.nd-fermer:hover { background: rgba(255, 255, 255, 0.24); transform: rotate(90deg); }
+
+/* ---- Corps et sections ---- */
+
+.nd-corps { padding: 1.1rem 1.5rem 0; }
+
+.nd-section { margin-bottom: 1.1rem; }
+
+.nd-section-titre {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: 0.7rem;
+}
+
+.nd-section-numero {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--chaud-50), #fdf2f8);
+  color: var(--chaud-600);
+  border: 1px solid var(--chaud-200);
+}
+
+.nd-section-titre h3 {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.nd-section-titre p {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.nd-section-corps {
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--surface-muted) 0%, var(--surface) 100%);
+}
+
+/* ---- Champs ---- */
+
+/* 3 colonnes × 4 lignes : les 12 champs tiennent sans ascenseur */
+.nd-grille {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem 1.1rem;
+}
+
+.nd-facultatif {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-subtle);
+}
+
+.nd-badge-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--roi-50);
+  color: var(--roi-700);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.nd-modal input:not([type='checkbox']),
+.nd-modal select {
+  min-height: 40px;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-radius: 9px;
+  background-color: var(--surface);
+  caret-color: var(--roi-600);
+}
+
+.nd-modal input[readonly] {
+  background: var(--roi-50) !important;
+  border-color: var(--roi-200);
+  color: var(--roi-700);
+}
+
+.nd-field {
+  position: relative;
+  border-radius: 12px;
+  transform-origin: center;
+  transition: transform var(--duration) var(--ease);
+}
+
+.nd-field > label {
+  transition: color var(--duration-fast) var(--ease);
+}
+
+/* Indice « saisie en cours » : point pulsé devant le libellé */
+.nd-field > label::before {
+  content: '';
+  display: none;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--roi-600);
+  animation: nd-pulsation 1.4s ease-out infinite;
+}
+
+/* Champ actif : plus grand, libellé coloré, halo et barre d'accent */
+.nd-field:focus-within:not(:has(input[readonly])) {
+  z-index: 5;
+  transform: scale(1.045);
+}
+
+.nd-field:focus-within:not(:has(input[readonly])) > label {
+  color: var(--roi-600);
+}
+
+.nd-field:focus-within:not(:has(input[readonly])) > label::before {
+  display: inline-block;
+}
+
+.nd-modal .nd-field input:not([type='checkbox']):focus,
+.nd-modal .nd-field select:focus {
+  border-color: var(--roi-600) !important;
+  background-color: var(--surface) !important;
+  font-size: var(--fs-md);
+  box-shadow:
+    inset 4px 0 0 var(--roi-600),
+    0 0 0 4px rgba(41, 85, 211, 0.18),
+    0 8px 20px rgba(29, 68, 185, 0.18) !important;
+}
+
+.nd-modal .nd-field input[readonly]:focus {
+  font-size: var(--fs-base);
+  box-shadow: none;
+}
+
+/* ---- Pied ---- */
+
+.nd-pied {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.nd-pied-note {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.nd-pied-actions { display: flex; gap: var(--space-3); margin-left: auto; }
+
+.nd-pied .btn { padding: 0.55rem 1.15rem; font-size: var(--fs-base); }
+
+
+/* ---- Animations ---- */
+
+@keyframes nd-fondu { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes nd-entree {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes nd-pulsation {
+  0% { box-shadow: 0 0 0 0 rgba(41, 85, 211, 0.55); }
+  100% { box-shadow: 0 0 0 7px rgba(41, 85, 211, 0); }
+}
+
+@media (max-width: 900px) {
+  .nd-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .nd-grille { grid-template-columns: minmax(0, 1fr); }
+  .nd-pied-note { display: none; }
+}
+
+/* Écrans peu hauts (portables) : on resserre encore pour éviter l'ascenseur */
+@media (max-height: 720px) {
+  .nd-entete { padding: 0.7rem 1.5rem; }
+  .nd-section-titre p { display: none; }
+  .nd-grille { gap: 0.6rem 1rem; }
+  .nd-modal input:not([type='checkbox']),
+  .nd-modal select { min-height: 36px; padding-top: 0.4rem; padding-bottom: 0.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nd-overlay,
+  .nd-modal,
+  .nd-field > label::before { animation: none; }
+  .nd-field,
+  .nd-fermer { transition: none; }
+  .nd-field:focus-within:not(:has(input[readonly])) { transform: none; }
+}

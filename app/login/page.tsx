@@ -134,7 +134,7 @@ export default function LoginPage() {
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                                 <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text-muted)', display: 'block' }}>Mot de passe</label>
                                 {view === 'connexion' && (
-                                    <button type="button" onClick={() => handleSwitchView('oubli')} style={{ background: 'none', border: 'none', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--accent)', cursor: 'pointer' }}>
+                                    <button type="button" onClick={() => handleSwitchView('oubli')} style={{ background: 'none', border: 'none', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--btn-chaud-texte)', cursor: 'pointer' }}>
                                         Oublié ?
                                     </button>
                                 )}
@@ -158,7 +158,7 @@ export default function LoginPage() {
                     <button
                         type="submit"
                         disabled={loading}
-                        style={{ background: 'var(--primary)', color: 'white', fontWeight: 700, padding: '0.85rem', borderRadius: 'var(--radius-control)', border: 'none', cursor: 'pointer', marginTop: '0.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', transition: 'all 0.2s', boxShadow: '0 4px 0 0 var(--gray-900)' }}
+                        style={{ background: 'var(--btn-chaud)', backgroundSize: '220% 100%', color: 'white', fontWeight: 700, padding: '0.85rem', borderRadius: 'var(--radius-control)', border: 'none', cursor: 'pointer', marginTop: '0.5rem', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', transition: 'all 0.2s', boxShadow: 'var(--btn-chaud-ombre)' }}
                     >
                         {loading && <Loader2 size={16} className="animate-spin" />}
                         {view === 'connexion' ? 'Se connecter' : view === 'inscription' ? 'Créer mon compte' : 'Réinitialiser le mot de passe'}
@@ -167,13 +167,13 @@ export default function LoginPage() {
 
                 <div style={{ marginTop: '2rem', textAlign: 'center', fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', fontWeight: 600 }}>
                     {view === 'connexion' && (
-                        <>Pas encore de compte ? <button onClick={() => handleSwitchView('inscription')} style={{ background: 'none', border: 'none', color: 'var(--accent)', fontWeight: 700, cursor: 'pointer' }}>S'inscrire</button></>
+                        <>Pas encore de compte ? <button onClick={() => handleSwitchView('inscription')} style={{ background: 'none', border: 'none', color: 'var(--btn-chaud-texte)', fontWeight: 700, cursor: 'pointer' }}>S'inscrire</button></>
                     )}
                     {view === 'inscription' && (
-                        <>Déjà un compte ? <button onClick={() => handleSwitchView('connexion')} style={{ background: 'none', border: 'none', color: 'var(--accent)', fontWeight: 700, cursor: 'pointer' }}>Se connecter</button></>
+                        <>Déjà un compte ? <button onClick={() => handleSwitchView('connexion')} style={{ background: 'none', border: 'none', color: 'var(--btn-chaud-texte)', fontWeight: 700, cursor: 'pointer' }}>Se connecter</button></>
                     )}
                     {view === 'oubli' && (
-                        <button onClick={() => handleSwitchView('connexion')} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center', margin: '0 auto', background: 'none', border: 'none', color: 'var(--accent)', fontWeight: 700, cursor: 'pointer' }}>
+                        <button onClick={() => handleSwitchView('connexion')} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center', margin: '0 auto', background: 'none', border: 'none', color: 'var(--btn-chaud-texte)', fontWeight: 700, cursor: 'pointer' }}>
                             <ArrowLeft size={14} /> Retour à la connexion
                         </button>
                     )}

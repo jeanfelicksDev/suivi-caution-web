@@ -155,7 +155,7 @@ export default function PartenaireCombobox({
                                             }
                                         }
                                     }}
-                                    style={{ background: 'none', border: 'none', padding: '4px', cursor: 'pointer', color: 'var(--accent)' }}
+                                    style={{ background: 'none', border: 'none', padding: '4px', cursor: 'pointer', color: 'var(--btn-chaud-texte)' }}
                                     title="Gérer partenaires"
                                 >
                                     <User size={14} />

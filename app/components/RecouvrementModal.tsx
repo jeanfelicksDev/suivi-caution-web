@@ -271,7 +271,7 @@ export default function RecouvrementModal({ numFacture, onClose }: Props) {
                         </button>
                         {canWrite && (
                             <button onClick={saveAll} disabled={saving}
-                                style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'var(--brand-500)', color: 'white', border: 'none', borderRadius: 'var(--radius-control)', padding: '0.5rem 1.25rem', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-sm)' }}>
+                                style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', background: 'var(--btn-chaud)', boxShadow: 'var(--btn-chaud-ombre)', color: 'white', border: 'none', borderRadius: 'var(--radius-control)', padding: '0.5rem 1.25rem', cursor: 'pointer', fontWeight: 700, fontSize: 'var(--fs-sm)' }}>
                                 {saving ? <RefreshCw size={15} style={{ animation: 'spin 1s linear infinite' }} /> : <Save size={15} />}
                                 Enregistrer
                             </button>
