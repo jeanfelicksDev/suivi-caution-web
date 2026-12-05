@@ -679,9 +679,10 @@ function HomePageInternal() {
 
         {/* Sans dossier ouvert : recherche centrée en pleine page. Dossier ouvert : barre collée au sommet. */}
         <div style={estAccueil ? {
-          minHeight: '100vh',
+          // Hauteur visible sous la barre du haut ; la marge basse plus grande remonte le bloc d'environ 1 cm
+          minHeight: 'calc(100vh - var(--haut-fixe, 0px))',
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-          gap: 'var(--space-6)', padding: 'var(--space-8) 0',
+          gap: 'var(--space-6)', padding: 'var(--space-8) 0 calc(var(--space-8) + 12px)',
         } : {
           position: 'sticky', top: 'var(--haut-fixe, 0px)', zIndex: 100,
           background: 'var(--surface-page)',
