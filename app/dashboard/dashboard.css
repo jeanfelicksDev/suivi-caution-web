@@ -604,7 +604,7 @@
 
 /* Elements reserves au document imprime */
 .dv-impression-entete,
-.dv-glossaire { display: none; }
+.dv-lire { display: none; }
 
 /* ==========================================================================
    Impression / PDF : A4 portrait, fond blanc, couleurs conservees.
@@ -711,7 +711,7 @@
   }
 
   .dv-grille { gap: 3.5mm; }
-  .dv-l3 { grid-column: span 3; }
+  .dv-l3 { grid-column: span 6; } /* 2 tuiles par ligne : place pour « Comment lire » */
   .dv-l4 { grid-column: span 4; }
   .dv-l6 { grid-column: span 6; }
   .dv-l8 { grid-column: span 8; }
@@ -745,28 +745,29 @@
   .dv-classement-libelle,
   .dv-classement-valeur { font-size: 8.5pt; }
 
-  /* Comment lire ces indicateurs */
-  .dv-glossaire {
+  /* « Comment lire » sous chaque indicateur, calé en bas de sa carte */
+  .dv-tuile { display: flex; flex-direction: column; }
+
+  .dv-lire {
     display: block;
-    margin-top: 6mm;
-    break-before: auto;
+    margin-top: auto;
+    padding-top: 2mm;
+    border-top: 1px dashed var(--dv-impression-bord);
+    break-inside: avoid;
   }
 
-  .dv-glossaire h2 {
-    margin-bottom: 3mm;
-    padding-bottom: 1.5mm;
-    border-bottom: 1px solid var(--dv-impression-bord);
-    font-size: 12pt;
-    color: var(--chaud-700);
+  .dv-tuile .dv-lire { margin-top: 2.5mm; }
+  .dv-tuile-contexte { margin-bottom: auto; }
+
+  .dv-lire strong {
+    display: block;
+    margin-bottom: 0.6mm;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--chaud-600);
   }
 
-  .dv-glossaire dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3mm 6mm;
-  }
-
-  .dv-glossaire dl > div { break-inside: avoid; page-break-inside: avoid; }
-  .dv-glossaire dt { font-size: 9pt; font-weight: 700; color: var(--chaud-600); }
-  .dv-glossaire dd { font-size: 8pt; line-height: 1.45; color: #334155; }
+  .dv-lire p { font-size: 7.5pt; line-height: 1.4; color: #334155; }
 }

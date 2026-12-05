@@ -46,6 +46,16 @@ function Bulle({ id, texte }: { id: string; texte: string }) {
     );
 }
 
+/** « Comment lire » sous l'indicateur, réservé au document imprimé (une feuille ne se survole pas). */
+function CommentLire({ texte }: { texte: string }) {
+    return (
+        <div className="dv-lire" aria-hidden="true">
+            <strong>Comment lire</strong>
+            <p>{texte}</p>
+        </div>
+    );
+}
+
 /** Carte en verre : icône, titre, sous-titre, contenu. `large` = nombre de colonnes sur 12. */
 function Carte({ icone, titre, sousTitre, large, children, note, aide }: {
     icone: ReactNode; titre: string; sousTitre?: string; large: 4 | 6 | 8 | 12; children: ReactNode; note?: ReactNode; aide: string;
@@ -63,6 +73,7 @@ function Carte({ icone, titre, sousTitre, large, children, note, aide }: {
             </header>
             {children}
             {note && <p className="dv-note">{note}</p>}
+            <CommentLire texte={aide} />
         </section>
     );
 }
@@ -82,6 +93,7 @@ function Tuile({ icone, titre, valeur, unite, contexte, teinte, aide }: {
             </div>
             <p className="dv-tuile-valeur tabular">{valeur}{unite && <span>{unite}</span>}</p>
             <p className="dv-tuile-contexte">{contexte}</p>
+            <CommentLire texte={aide} />
         </section>
     );
 }
@@ -136,7 +148,6 @@ export function IndicateursCles({ donnees }: { donnees: Indicateurs }) {
     const solde = flux.slice(-3).reduce((s, m) => s + m.entrees - m.sorties, 0);
 
     return (
-        <>
         <div className="dv-grille">
             <ChiffresCles donnees={donnees} />
 
@@ -190,40 +201,6 @@ export function IndicateursCles({ donnees }: { donnees: Indicateurs }) {
                     }))} />
             </Carte>
         </div>
-        <Glossaire cible={respect.cible} />
-        </>
-    );
-}
-
-/**
- * « Comment lire ces indicateurs » : les explications des bulles d'aide, réunies
- * pour le document imprimé (une feuille ne se survole pas). Masqué à l'écran.
- */
-function Glossaire({ cible }: { cible: number }) {
-    const entrees: { titre: string; aide: string }[] = [
-        { titre: 'Encours à rembourser', aide: AIDES.encours },
-        { titre: 'Remboursé ce mois-ci', aide: AIDES.rembourse },
-        { titre: 'Délai de traitement', aide: AIDES.delai },
-        { titre: 'Dossiers en attente', aide: AIDES.attente },
-        { titre: 'Entrées et sorties sur 12 mois', aide: AIDES.flux },
-        { titre: "Où se trouve l'encours", aide: AIDES.repartition },
-        { titre: `Traités en moins de ${cible} jours`, aide: AIDES.respect },
-        { titre: 'Ancienneté des dossiers en attente', aide: AIDES.anciennete },
-        { titre: 'Taux de retenue', aide: AIDES.retenue },
-        { titre: 'Frais de détention', aide: AIDES.detention },
-    ];
-    return (
-        <section className="dv-glossaire" aria-label="Comment lire ces indicateurs">
-            <h2>Comment lire ces indicateurs</h2>
-            <dl>
-                {entrees.map(e => (
-                    <div key={e.titre}>
-                        <dt>{e.titre}</dt>
-                        <dd>{e.aide}</dd>
-                    </div>
-                ))}
-            </dl>
-        </section>
     );
 }
 
