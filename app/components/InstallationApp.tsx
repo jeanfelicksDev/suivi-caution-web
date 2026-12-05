@@ -95,7 +95,7 @@ export default function InstallationApp() {
     return (
         <aside className="installation-app" aria-labelledby="installation-app-titre">
             {/* eslint-disable-next-line @next/next/no-img-element -- icône statique de 48 px, déjà en cache PWA */}
-            <img className="installation-app__icone" src="/icon-192x192-v2.png" alt="" width={48} height={48} />
+            <img className="installation-app__icone" src="/icon-192x192-v3.png" alt="" width={48} height={48} />
             <div className="installation-app__texte">
                 <p id="installation-app-titre" className="installation-app__titre">
                     Installer Suivi Caution
