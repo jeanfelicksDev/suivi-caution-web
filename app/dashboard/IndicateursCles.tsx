@@ -9,7 +9,7 @@ import { presentationEtape } from '@/app/lib/indicateurs/dossier.ts';
 import { LIBELLES_TRANCHES, MIN_DOSSIERS_ARMATEUR } from '@/app/lib/indicateurs/config.ts';
 import { FILES_ATTENTE } from '@/app/lib/attente';
 import { fcfa, jours, moisCourt, nombre, pourcent } from './composants';
-import { Anneau, BarresEmpilees, Classement, COULEURS_ANCIENNETE, GraphiqueFlux, Jauge, MiniColonnes, PALETTE_CHAUDE } from './graphiques';
+import { Anneau, BarresEmpilees, Classement, COULEURS_ANCIENNETE, GraphiqueFlux, Jauge, MiniColonnes, PALETTE } from './graphiques';
 import type { Segment } from './graphiques';
 
 /** Nombre d'étapes montrées dans l'anneau de l'encours ; le reste est regroupé. */
@@ -28,10 +28,10 @@ const AIDES = {
     rembourse: "L'argent déjà rendu aux clients depuis le début du mois, grâce aux chèques émis. C'est le résultat concret du travail du service : plus ce chiffre est haut, plus de clients ont récupéré leur argent.",
     delai: "Le nombre de jours de travail qu'il faut, en général, pour traiter un dossier, de son arrivée jusqu'à l'envoi à la comptabilité. C'est la médiane : la moitié des dossiers va plus vite, l'autre moitié plus lentement. « Attente client », c'est le temps total avant que le client reçoive son chèque.",
     attente: "Le nombre de dossiers ouverts qui attendent encore une étape. Le chiffre en rouge compte ceux qui attendent depuis plus de 60 jours : ce sont les plus urgents à débloquer.",
-    flux: "Chaque mois, les colonnes orange montrent les dossiers arrivés et les colonnes roses ceux qui sont sortis (remboursés ou clôturés). La ligne marron montre combien il en reste en fin de mois. Si l'orange dépasse souvent le rose, la pile de dossiers grossit.",
+    flux: "Chaque mois, deux colonnes côte à côte : à gauche les dossiers arrivés (« Entrées »), à droite ceux qui sont sortis, remboursés ou clôturés (« Sorties »). La ligne montre combien il en reste en fin de mois (« Stock »). Si les entrées dépassent souvent les sorties, la pile de dossiers grossit.",
     repartition: "Ce cercle découpe l'argent à rendre selon l'étape où se trouvent les dossiers. Plus une part est grosse, plus il y a d'argent qui attend à cette étape : c'est là qu'il faut agir en priorité.",
     respect: "Le pourcentage de dossiers traités dans les temps, c'est-à-dire en moins de 30 jours de travail. 100 %, c'est parfait. Les petites colonnes montrent ce score mois par mois, pour voir si on s'améliore.",
-    anciennete: "Pour chaque service, la barre montre combien de dossiers attendent et depuis combien de temps : jaune = récent, orange puis rouge = ça commence à traîner, violet = plus de 60 jours. Beaucoup de violet, c'est un service qui a besoin d'aide. Clique sur un nom pour voir ses dossiers.",
+    anciennete: "Pour chaque service, la barre montre combien de dossiers attendent et depuis combien de temps. Les couleurs suivent la légende, de gauche à droite : des plus récents aux plus anciens ; la dernière couleur, c'est plus de 60 jours. Beaucoup de cette dernière couleur, c'est un service qui a besoin d'aide. Clique sur un nom pour voir ses dossiers.",
     retenue: "Quand il y a eu des frais (retard, dégâts…), on garde une partie de la caution au lieu de tout rendre. Ce pourcentage dit quelle part des cautions a été gardée. Les barres comparent les armateurs (les compagnies maritimes) : ceux du haut sont ceux pour qui on retient le plus.",
     detention: "Quand un conteneur est rendu en retard, la compagnie maritime fait payer des « frais de détention ». Le pourcentage dit combien de dossiers en ont eu. Les barres classent les armateurs selon le montant moyen de ces frais par dossier.",
 } as const;
@@ -40,7 +40,7 @@ const AIDES = {
 function Bulle({ id, texte }: { id: string; texte: string }) {
     return (
         <div className="dv-bulle" role="tooltip" id={id}>
-            <Info size={16} color="#fdba74" aria-hidden="true" />
+            <Info size={16} aria-hidden="true" />
             <p>{texte}</p>
         </div>
     );
@@ -74,7 +74,7 @@ function Tuile({ icone, titre, valeur, unite, contexte, teinte, aide }: {
     const idBulle = useId();
     return (
         <section className="dv-verre dv-tuile dv-l3" tabIndex={0} aria-describedby={idBulle}
-            style={{ ['--teinte-a' as string]: PALETTE_CHAUDE[teinte], ['--teinte-b' as string]: PALETTE_CHAUDE[teinte + 2] }}>
+            style={{ ['--teinte-a' as string]: PALETTE[teinte], ['--teinte-b' as string]: PALETTE[teinte + 2] }}>
             <Bulle id={idBulle} texte={aide} />
             <div className="dv-tuile-haut">
                 <h2>{titre}</h2>
@@ -99,13 +99,13 @@ function segmentsEncours(parFile: Indicateurs['argent']['encours']['parFile']): 
     const tries = parFile.filter(f => f.montant > 0).sort((a, b) => b.montant - a.montant);
     const principaux = tries.slice(0, ETAPES_ANNEAU).map((f, i) => ({
         cle: f.file, libelle: presentationEtape(f.file).libelle, valeur: f.montant,
-        couleur: PALETTE_CHAUDE[i], detail: `${fcfa(f.montant)} · ${nombre(f.nb)} dossiers`,
+        couleur: PALETTE[i], detail: `${fcfa(f.montant)} · ${nombre(f.nb)} dossiers`,
     }));
     const reste = tries.slice(ETAPES_ANNEAU);
     if (reste.length === 0) return principaux;
     const montant = reste.reduce((s, f) => s + f.montant, 0);
     const nb = reste.reduce((s, f) => s + f.nb, 0);
-    return [...principaux, { cle: 'autres', libelle: 'Autres étapes', valeur: montant, couleur: PALETTE_CHAUDE[9], detail: `${fcfa(montant)} · ${nombre(nb)} dossiers` }];
+    return [...principaux, { cle: 'autres', libelle: 'Autres étapes', valeur: montant, couleur: PALETTE[9], detail: `${fcfa(montant)} · ${nombre(nb)} dossiers` }];
 }
 
 /** Ligne 1 : quatre chiffres clés. */
@@ -144,8 +144,8 @@ export function IndicateursCles({ donnees }: { donnees: Indicateurs }) {
                 note={solde > 0 ? <>Sur 3 mois, <strong>{nombre(solde)} dossiers de plus sont entrés que sortis</strong> : le stock grossit.</>
                     : solde < 0 ? <>Sur 3 mois, {nombre(-solde)} dossiers de plus sont sortis qu&apos;entrés : le stock se résorbe.</> : <>Entrées et sorties s&apos;équilibrent sur 3 mois.</>}>
                 <ul className="dv-legende">
-                    <li><span className="dv-pastille" style={{ background: 'linear-gradient(#fbbf24, #f97316)' }} />Entrées</li>
-                    <li><span className="dv-pastille" style={{ background: 'linear-gradient(#fb7185, #c026d3)' }} />Sorties</li>
+                    <li><span className="dv-pastille" style={{ background: 'linear-gradient(var(--dv-entrees-a), var(--dv-entrees-b))' }} />Entrées</li>
+                    <li><span className="dv-pastille" style={{ background: 'linear-gradient(var(--dv-sorties-a), var(--dv-sorties-b))' }} />Sorties</li>
                     <li><span className="dv-trait" />Stock</li>
                 </ul>
                 <GraphiqueFlux points={flux.map(m => ({ cle: m.mois, libelle: moisCourt(m.mois), entrees: m.entrees, sorties: m.sorties, stock: m.stockFin }))} />

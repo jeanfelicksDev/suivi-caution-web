@@ -5,16 +5,13 @@ import type { ReactNode } from 'react';
 
 /**
  * Graphiques du tableau de bord : SVG et HTML purs, sans dépendance.
- * Palette chaude et variée, de l'or au prune ; couleurs choisies pour rester
- * lisibles sur les cartes en verre (fond blanc translucide).
+ * Couleurs lues dans les variables CSS de l'ambiance (« chaude » ou « sobre »,
+ * voir dashboard.css) : le même graphique change de teintes avec l'ambiance.
  */
-export const PALETTE_CHAUDE = [
-    '#f59e0b', '#f97316', '#e11d48', '#db2777', '#c026d3',
-    '#fb7185', '#b45309', '#fbbf24', '#9a3412', '#86198f', '#fdba74',
-] as const;
+export const PALETTE = Array.from({ length: 11 }, (_, i) => `var(--dv-c${i})`);
 
-/** Ancienneté croissante : de l'or (récent) au prune (très ancien). */
-export const COULEURS_ANCIENNETE = ['#fbbf24', '#f97316', '#e11d48', '#86198f'] as const;
+/** Ancienneté croissante, du plus récent au plus ancien. */
+export const COULEURS_ANCIENNETE = ['var(--dv-age-0)', 'var(--dv-age-1)', 'var(--dv-age-2)', 'var(--dv-age-3)'] as const;
 
 /** Identifiant utilisable dans url(#…) : useId peut produire des « : » ou « « ». */
 function useIdSvg(prefixe: string): string {
@@ -32,14 +29,14 @@ export function Anneau({ segments, centre, sousCentre }: { segments: Segment[]; 
     return (
         <svg viewBox="0 0 200 200" className="dv-anneau" role="img"
             aria-label={segments.map(s => `${s.libelle} : ${s.detail ?? s.valeur}`).join(', ')}>
-            <circle cx="100" cy="100" r={R} fill="none" stroke="rgba(154, 52, 18, 0.08)" strokeWidth={EPAISSEUR} />
+            <circle cx="100" cy="100" r={R} fill="none" style={{ stroke: 'rgba(var(--dv-ombre), 0.08)' }} strokeWidth={EPAISSEUR} />
             {total > 0 && segments.map(s => {
                 const longueur = (s.valeur / total) * C;
                 const trait = Math.max(0, longueur - (longueur > ESPACE * 2 ? ESPACE : 0));
                 const decalage = -cumul;
                 cumul += longueur;
                 return (
-                    <circle key={s.cle} cx="100" cy="100" r={R} fill="none" stroke={s.couleur} strokeWidth={EPAISSEUR}
+                    <circle key={s.cle} cx="100" cy="100" r={R} fill="none" style={{ stroke: s.couleur }} strokeWidth={EPAISSEUR}
                         strokeDasharray={`${trait} ${C - trait}`} strokeDashoffset={decalage}
                         transform="rotate(-90 100 100)" className="dv-anneau-part">
                         <title>{`${s.libelle} : ${s.detail ?? s.valeur}`}</title>
@@ -52,7 +49,7 @@ export function Anneau({ segments, centre, sousCentre }: { segments: Segment[]; 
     );
 }
 
-/** Jauge circulaire en pourcentage, arc en dégradé or → framboise. */
+/** Jauge circulaire en pourcentage, arc en dégradé de trois teintes de l'ambiance. */
 export function Jauge({ pourcentage, libelle }: { pourcentage: number | null; libelle: string }) {
     const id = useIdSvg('jauge');
     const R = 62, C = 2 * Math.PI * R;
@@ -61,12 +58,12 @@ export function Jauge({ pourcentage, libelle }: { pourcentage: number | null; li
         <svg viewBox="0 0 160 160" className="dv-jauge" role="img" aria-label={`${libelle} : ${pourcentage ?? '—'} %`}>
             <defs>
                 <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#fbbf24" />
-                    <stop offset="0.5" stopColor="#f97316" />
-                    <stop offset="1" stopColor="#db2777" />
+                    <stop offset="0" style={{ stopColor: 'var(--dv-jauge-a)' }} />
+                    <stop offset="0.5" style={{ stopColor: 'var(--dv-jauge-b)' }} />
+                    <stop offset="1" style={{ stopColor: 'var(--dv-jauge-c)' }} />
                 </linearGradient>
             </defs>
-            <circle cx="80" cy="80" r={R} fill="none" stroke="rgba(154, 52, 18, 0.1)" strokeWidth="16" />
+            <circle cx="80" cy="80" r={R} fill="none" style={{ stroke: 'rgba(var(--dv-ombre), 0.1)' }} strokeWidth="16" />
             <circle cx="80" cy="80" r={R} fill="none" stroke={`url(#${id})`} strokeWidth="16" strokeLinecap="round"
                 strokeDasharray={`${(p / 100) * C} ${C}`} transform="rotate(-90 80 80)" />
             <text x="80" y="88" textAnchor="middle" className="dv-jauge-valeur">{pourcentage == null ? '—' : `${pourcentage}%`}</text>
@@ -95,9 +92,9 @@ export function GraphiqueFlux({ points }: { points: PointFlux[] }) {
     return (
         <svg viewBox={`0 0 ${FW} ${FH}`} className="dv-flux" role="img" aria-label="Entrées, sorties et stock de dossiers sur 12 mois">
             <defs>
-                <linearGradient id={`${id}-e`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fbbf24" /><stop offset="1" stopColor="#f97316" /></linearGradient>
-                <linearGradient id={`${id}-s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fb7185" /><stop offset="1" stopColor="#c026d3" /></linearGradient>
-                <linearGradient id={`${id}-a`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c2410c" stopOpacity="0.28" /><stop offset="1" stopColor="#c2410c" stopOpacity="0" /></linearGradient>
+                <linearGradient id={`${id}-e`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--dv-entrees-a)' }} /><stop offset="1" style={{ stopColor: 'var(--dv-entrees-b)' }} /></linearGradient>
+                <linearGradient id={`${id}-s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--dv-sorties-a)' }} /><stop offset="1" style={{ stopColor: 'var(--dv-sorties-b)' }} /></linearGradient>
+                <linearGradient id={`${id}-a`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--dv-stock)', stopOpacity: 0.28 }} /><stop offset="1" style={{ stopColor: 'var(--dv-stock)', stopOpacity: 0 }} /></linearGradient>
             </defs>
             {[0, 0.5, 1].map(t => (
                 <g key={t}>
@@ -115,9 +112,9 @@ export function GraphiqueFlux({ points }: { points: PointFlux[] }) {
                     <text x={xc(i)} y={FH - 8} textAnchor="middle" className="dv-axe">{p.libelle}</text>
                 </g>
             ))}
-            <polyline points={courbe} fill="none" stroke="#9a3412" strokeWidth={2.5} strokeLinejoin="round" />
+            <polyline points={courbe} fill="none" style={{ stroke: 'var(--dv-stock)' }} strokeWidth={2.5} strokeLinejoin="round" />
             {points.map((p, i) => (
-                <circle key={p.cle} cx={xc(i)} cy={y(p.stock, maxStock)} r={3.5} fill="#fff7ed" stroke="#9a3412" strokeWidth={2} />
+                <circle key={p.cle} cx={xc(i)} cy={y(p.stock, maxStock)} r={3.5} style={{ fill: 'var(--dv-stock-point)', stroke: 'var(--dv-stock)' }} strokeWidth={2} />
             ))}
         </svg>
     );
@@ -154,15 +151,15 @@ export function BarresEmpilees({ lignes, libellesParts, couleurs }: { lignes: Li
 
 export type LigneClassement = { cle: string; libelle: string; valeur: number; affichage: string; detail?: string; attenue?: boolean };
 
-/** Classement en barres horizontales ; chaque ligne reçoit sa propre teinte chaude. */
+/** Classement en barres horizontales ; chaque ligne reçoit sa propre teinte. */
 export function Classement({ lignes, vide, decalageCouleur = 0 }: { lignes: LigneClassement[]; vide: string; decalageCouleur?: number }) {
     if (lignes.length === 0) return <p className="dv-vide">{vide}</p>;
     const max = Math.max(1, ...lignes.map(l => l.valeur));
     return (
         <ol className="dv-classement">
             {lignes.map((l, i) => {
-                const a = PALETTE_CHAUDE[(i + decalageCouleur) % PALETTE_CHAUDE.length];
-                const b = PALETTE_CHAUDE[(i + decalageCouleur + 2) % PALETTE_CHAUDE.length];
+                const a = PALETTE[(i + decalageCouleur) % PALETTE.length];
+                const b = PALETTE[(i + decalageCouleur + 2) % PALETTE.length];
                 return (
                     <li key={l.cle} className={l.attenue ? 'is-attenue' : undefined} title={l.detail}>
                         <span className="dv-classement-libelle">{l.libelle}</span>
@@ -186,7 +183,7 @@ export function MiniColonnes({ points, format }: { points: { cle: string; libell
                 <span key={p.cle} className="dv-colonne" title={`${p.libelle} : ${format(p.valeur)}`}>
                     <span className="dv-colonne-barre" style={{
                         height: `${((p.valeur ?? 0) / max) * 100}%`,
-                        background: `linear-gradient(180deg, ${PALETTE_CHAUDE[i % 5]}, ${PALETTE_CHAUDE[(i + 2) % 5]})`,
+                        background: `linear-gradient(180deg, ${PALETTE[i % 5]}, ${PALETTE[(i + 2) % 5]})`,
                     }} />
                     <span className="dv-colonne-libelle">{i % 3 === 0 || i === points.length - 1 ? p.libelle : ' '}</span>
                 </span>

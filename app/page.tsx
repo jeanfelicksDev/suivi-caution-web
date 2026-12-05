@@ -84,6 +84,12 @@ const emptyDossier: Dossier = {
   type_remboursement: 'CAUTION',
 };
 
+/** Date du jour au format des champs date (« AAAA-MM-JJ »), en heure locale. */
+function dateDuJour(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /* ═══════════ MODAL SIMPLIFIÉ ═══════════ */
 function NewDossierModal({
   numFacture,
@@ -96,10 +102,11 @@ function NewDossierModal({
   onSuccess: (dossier: Dossier) => void;
   setPartenaireModal: (v: { open: boolean; id?: number }) => void;
 }) {
-  const [form, setForm] = useState<Dossier>({
+  const [form, setForm] = useState<Dossier>(() => ({
     ...emptyDossier,
     num_facture_caution: numFacture,
-  });
+    date_reception: dateDuJour(),
+  }));
   const [notificationEmail, setNotificationEmail] = useState('');
   const [emailAutoFilled, setEmailAutoFilled] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -397,6 +404,13 @@ function HomePageInternal() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const champRecherche = React.useRef<HTMLInputElement>(null);
+  const champTransLigne = React.useRef<HTMLInputElement>(null);
+  /**
+   * « Date Trans. Ligne » en cours de saisie : le champ reste en type date même vide.
+   * Un état plutôt qu'une modification directe du DOM, que React 19 annule au rendu suivant
+   * (or le focus automatique tombe pendant que les statistiques se chargent).
+   */
+  const [saisieTransLigne, setSaisieTransLigne] = useState(false);
 
   useEffect(() => {
     fetch('/api/dashboard/stats')
@@ -436,6 +450,18 @@ function HomePageInternal() {
   const isExisting = searchResult?.found === true;
   /** Aucun dossier ouvert : la recherche occupe le centre de la page. */
   const estAccueil = !isExisting;
+
+  /**
+   * À l'ouverture d'un dossier (recherche, création, rechargement de la page), le curseur
+   * se place dans « Date Trans. Ligne ». Le rechargement après un enregistrement garde le
+   * même numéro : le focus ne bouge pas pendant la saisie.
+   */
+  const dossierOuvert = isExisting ? formData.num_facture_caution ?? null : null;
+  useEffect(() => {
+    if (!dossierOuvert) return;
+    const id = requestAnimationFrame(() => champTransLigne.current?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [dossierOuvert]);
 
   // Calcul du chemin PDF scanné pour affichage dans le rendu
   let finalPdfUrl = '';
@@ -820,7 +846,7 @@ function HomePageInternal() {
                     <Fieldset title="TRANSMISSION A LA LIGNE POUR TRAITEMENT">
                         <div className="grid grid-cols-4">
                             <Field label="Date Trans. Ligne">
-                                <input type={formData.date_transmission_ligne ? "date" : "text"} name="date_transmission_ligne" value={formData.date_transmission_ligne || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_transmission_ligne && (e.target.type = "text")} disabled={!canWrite} />
+                                <input ref={champTransLigne} type={formData.date_transmission_ligne || saisieTransLigne ? "date" : "text"} name="date_transmission_ligne" value={formData.date_transmission_ligne || ''} onChange={handleChange} onFocus={() => setSaisieTransLigne(true)} onBlur={() => setSaisieTransLigne(false)} disabled={!canWrite} />
                             </Field>
                             <Field label="Date Retour Ligne">
                                 <input type={formData.date_retour_ligne ? "date" : "text"} name="date_retour_ligne" value={formData.date_retour_ligne || ''} onChange={handleChange} onFocus={(e) => (e.target.type = "date")} onBlur={(e) => !formData.date_retour_ligne && (e.target.type = "text")} disabled={!canWrite} />

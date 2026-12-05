@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tableau de bord — cartes en verre dépoli sur fond de halos chauds
+   Tableau de bord — cartes en verre dépoli sur fond de halos colorés
    8 indicateurs sur une grille de 12 colonnes : tient en deux écrans.
    ========================================================================== */
 
@@ -11,6 +11,89 @@
   padding: var(--space-6) var(--space-8) var(--space-8);
   min-height: 100vh;
 }
+
+/* ---- Ambiances : « chaude » par défaut, « sobre » (bleus de la marque) au choix ----
+   Toutes les couleurs du tableau de bord, graphiques compris, passent par ces variables. */
+
+.dv-page {
+  --dv-halo-1: #fdba74;
+  --dv-halo-2: #f9a8d4;
+  --dv-halo-3: #fde68a;
+  --dv-halo-4: #f0abfc;
+  --dv-halo-opacite: 0.55;
+  --dv-ombre: 154, 52, 18;
+  --dv-titre: linear-gradient(110deg, #9a3412, #c2410c 40%, #be185d);
+  --dv-puce-fond: linear-gradient(135deg, rgba(255, 237, 213, 0.95), rgba(252, 231, 243, 0.95));
+  --dv-puce-bord: rgba(253, 186, 116, 0.6);
+  --dv-bulle-fond: linear-gradient(145deg, rgba(67, 20, 7, 0.94), rgba(112, 26, 63, 0.94));
+  --dv-bulle-fleche-haut: rgba(100, 24, 50, 0.94);
+  --dv-bulle-fleche-bas: rgba(80, 22, 20, 0.94);
+  --dv-bulle-bord: rgba(253, 186, 116, 0.45);
+  --dv-bulle-texte: #fff7ed;
+  --dv-bulle-accent: #fdba74;
+  --dv-bulle-fort: #fed7aa;
+  --dv-impression-bord: #f5cfb6;
+
+  /* Palette catégorielle (anneau, classements, tuiles) */
+  --dv-c0: #f59e0b;  --dv-c1: #f97316;  --dv-c2: #e11d48;  --dv-c3: #db2777;
+  --dv-c4: #c026d3;  --dv-c5: #fb7185;  --dv-c6: #b45309;  --dv-c7: #fbbf24;
+  --dv-c8: #9a3412;  --dv-c9: #86198f;  --dv-c10: #fdba74;
+  /* Ancienneté : du plus récent au plus ancien */
+  --dv-age-0: #fbbf24;  --dv-age-1: #f97316;  --dv-age-2: #e11d48;  --dv-age-3: #86198f;
+  /* Flux et jauge */
+  --dv-entrees-a: #fbbf24;  --dv-entrees-b: #f97316;
+  --dv-sorties-a: #fb7185;  --dv-sorties-b: #c026d3;
+  --dv-stock: #9a3412;  --dv-stock-point: #fff7ed;
+  --dv-jauge-a: #fbbf24;  --dv-jauge-b: #f97316;  --dv-jauge-c: #db2777;
+}
+
+.dv-page[data-ambiance='sobre'] {
+  /* Les jetons chauds globaux (boutons, liens, focus) basculent eux aussi sur le marine */
+  --chaud-50: #f1f5fb;
+  --chaud-100: #e3eaf4;
+  --chaud-200: var(--brand-200);
+  --chaud-300: #9fb4d3;
+  --chaud-600: var(--brand-600);
+  --chaud-700: var(--brand-700);
+  --chaud-800: var(--brand-800);
+  --btn-chaud: linear-gradient(120deg, var(--brand-700) 0%, var(--brand-500) 45%, #0f766e 80%, var(--brand-700) 100%);
+  --btn-chaud-ombre: 0 4px 14px rgba(29, 53, 87, 0.28);
+  --btn-chaud-ombre-hover: 0 8px 22px rgba(15, 118, 110, 0.3);
+
+  --dv-halo-1: #bfdbfe;
+  --dv-halo-2: #a5f3fc;
+  --dv-halo-3: #c7d2fe;
+  --dv-halo-4: #e2e8f0;
+  --dv-halo-opacite: 0.45;
+  --dv-ombre: 30, 41, 59;
+  --dv-titre: linear-gradient(110deg, var(--brand-900), var(--brand-600) 55%, #0f766e);
+  --dv-puce-fond: linear-gradient(135deg, rgba(239, 246, 255, 0.95), rgba(236, 254, 255, 0.95));
+  --dv-puce-bord: rgba(147, 197, 253, 0.55);
+  --dv-bulle-fond: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(23, 44, 74, 0.95));
+  --dv-bulle-fleche-haut: rgba(20, 35, 60, 0.95);
+  --dv-bulle-fleche-bas: rgba(17, 28, 50, 0.95);
+  --dv-bulle-bord: rgba(147, 197, 253, 0.35);
+  --dv-bulle-texte: #f1f5f9;
+  --dv-bulle-accent: #7dd3fc;
+  --dv-bulle-fort: #bae6fd;
+  --dv-impression-bord: #cbd5e1;
+
+  --dv-c0: #1d4ed8;  --dv-c1: #0891b2;  --dv-c2: #0d9488;  --dv-c3: #6366f1;
+  --dv-c4: #64748b;  --dv-c5: #38bdf8;  --dv-c6: #0f766e;  --dv-c7: #93c5fd;
+  --dv-c8: #334155;  --dv-c9: #94a3b8;  --dv-c10: #a5b4fc;
+  /* Ancienneté : bleus de plus en plus foncés, puis un rouge sourd pour > 60 jours */
+  --dv-age-0: #93c5fd;  --dv-age-1: #3b82f6;  --dv-age-2: #1e3a8a;  --dv-age-3: #9f1239;
+  --dv-entrees-a: #60a5fa;  --dv-entrees-b: #2563eb;
+  --dv-sorties-a: #5eead4;  --dv-sorties-b: #0d9488;
+  --dv-stock: #1e293b;  --dv-stock-point: #f8fafc;
+  --dv-jauge-a: #38bdf8;  --dv-jauge-b: #2563eb;  --dv-jauge-c: #4f46e5;
+}
+
+/* Ambiance sobre : les icônes quittent les dégradés chauds globaux (icones-chaudes.css)
+   pour la couleur du texte ; marine dans les pastilles, sans halo orange au survol. */
+.dv-page[data-ambiance='sobre'] svg.lucide { --ic-trait: currentColor; }
+.dv-page[data-ambiance='sobre'] .dv-puce { color: var(--brand-600); }
+.dv-page[data-ambiance='sobre'] :is(a, button, [role='button'], summary):hover svg.lucide { filter: none; }
 
 /* ---- Halos colorés derrière le verre ---- */
 
@@ -26,13 +109,13 @@
   position: absolute;
   border-radius: 50%;
   filter: blur(70px);
-  opacity: 0.55;
+  opacity: var(--dv-halo-opacite);
 }
 
-.dv-halos span:nth-child(1) { width: 520px; height: 520px; top: -140px; left: -120px; background: #fdba74; }
-.dv-halos span:nth-child(2) { width: 460px; height: 460px; top: 120px; right: -100px; background: #f9a8d4; }
-.dv-halos span:nth-child(3) { width: 520px; height: 520px; top: 760px; left: 18%; background: #fde68a; }
-.dv-halos span:nth-child(4) { width: 420px; height: 420px; top: 1000px; right: 8%; background: #f0abfc; opacity: 0.4; }
+.dv-halos span:nth-child(1) { width: 520px; height: 520px; top: -140px; left: -120px; background: var(--dv-halo-1); }
+.dv-halos span:nth-child(2) { width: 460px; height: 460px; top: 120px; right: -100px; background: var(--dv-halo-2); }
+.dv-halos span:nth-child(3) { width: 520px; height: 520px; top: 760px; left: 18%; background: var(--dv-halo-3); }
+.dv-halos span:nth-child(4) { width: 420px; height: 420px; top: 1000px; right: 8%; background: var(--dv-halo-4); opacity: calc(var(--dv-halo-opacite) * 0.75); }
 
 /* ---- Verre ---- */
 
@@ -43,8 +126,8 @@
   border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: 20px;
   box-shadow:
-    0 10px 30px rgba(154, 52, 18, 0.1),
-    0 1px 3px rgba(154, 52, 18, 0.08),
+    0 10px 30px rgba(var(--dv-ombre), 0.1),
+    0 1px 3px rgba(var(--dv-ombre), 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
@@ -62,7 +145,7 @@
 .dv-entete h1 {
   font-size: var(--fs-xl);
   font-weight: 800;
-  background: linear-gradient(110deg, #9a3412, #c2410c 40%, #be185d);
+  background: var(--dv-titre);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -195,9 +278,9 @@
   height: 36px;
   flex-shrink: 0;
   border-radius: 11px;
-  background: linear-gradient(135deg, rgba(255, 237, 213, 0.95), rgba(252, 231, 243, 0.95));
-  border: 1px solid rgba(253, 186, 116, 0.6);
-  box-shadow: 0 2px 8px rgba(194, 65, 12, 0.12);
+  background: var(--dv-puce-fond);
+  border: 1px solid var(--dv-puce-bord);
+  box-shadow: 0 2px 8px rgba(var(--dv-ombre), 0.12);
 }
 
 .dv-note {
@@ -255,7 +338,7 @@
   width: 18px;
   height: 3px;
   border-radius: 2px;
-  background: #9a3412;
+  background: var(--dv-stock);
 }
 
 .dv-legende-colonne {
@@ -293,7 +376,7 @@
 /* ---- Flux ---- */
 
 .dv-flux { width: 100%; height: auto; display: block; }
-.dv-ligne-repere { stroke: rgba(154, 52, 18, 0.12); stroke-dasharray: 3 4; }
+.dv-ligne-repere { stroke: rgba(var(--dv-ombre), 0.12); stroke-dasharray: 3 4; }
 .dv-axe { font-size: 11px; fill: var(--text-muted); }
 
 /* ---- Colonnes 12 mois ---- */
@@ -371,7 +454,7 @@
 .dv-empile-piste {
   height: 22px;
   border-radius: 8px;
-  background: rgba(154, 52, 18, 0.06);
+  background: rgba(var(--dv-ombre), 0.06);
   overflow: hidden;
 }
 
@@ -381,7 +464,7 @@
   min-width: 4px;
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(194, 65, 12, 0.18);
+  box-shadow: 0 2px 8px rgba(var(--dv-ombre), 0.18);
 }
 
 .dv-empile-barre span { height: 100%; transition: filter var(--duration) var(--ease); }
@@ -422,7 +505,7 @@
 .dv-classement-piste {
   height: 12px;
   border-radius: 999px;
-  background: rgba(154, 52, 18, 0.07);
+  background: rgba(var(--dv-ombre), 0.07);
   overflow: hidden;
 }
 
@@ -466,12 +549,12 @@
   gap: 0.6rem;
   padding: 0.8rem 0.95rem;
   border-radius: 14px;
-  background: linear-gradient(145deg, rgba(67, 20, 7, 0.94), rgba(112, 26, 63, 0.94));
+  background: var(--dv-bulle-fond);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(253, 186, 116, 0.45);
-  box-shadow: 0 14px 34px rgba(67, 20, 7, 0.35);
-  color: #fff7ed;
+  border: 1px solid var(--dv-bulle-bord);
+  box-shadow: 0 14px 34px rgba(var(--dv-ombre), 0.35);
+  color: var(--dv-bulle-texte);
   font-size: var(--fs-sm);
   line-height: 1.5;
   text-align: left;
@@ -489,7 +572,7 @@
   left: 26px;
   top: 100%;
   border: 8px solid transparent;
-  border-top-color: rgba(100, 24, 50, 0.94);
+  border-top-color: var(--dv-bulle-fleche-haut);
 }
 
 /* Tuiles du haut de page : pas de place au-dessus, la bulle s'ouvre en dessous */
@@ -505,11 +588,11 @@
   top: auto;
   bottom: 100%;
   border-top-color: transparent;
-  border-bottom-color: rgba(80, 22, 20, 0.94);
+  border-bottom-color: var(--dv-bulle-fleche-bas);
 }
 
-.dv-bulle svg { flex-shrink: 0; margin-top: 2px; color: #fdba74; }
-.dv-bulle strong { color: #fed7aa; }
+.dv-bulle svg { flex-shrink: 0; margin-top: 2px; color: var(--dv-bulle-accent); }
+.dv-bulle strong { color: var(--dv-bulle-fort); }
 
 .dv-tuile:hover > .dv-bulle,
 .dv-carte:hover > .dv-bulle,
@@ -550,6 +633,38 @@
 }
 
 .dv-imprimer { align-self: stretch; }
+
+/* Sélecteur d'ambiance : deux boutons accolés dans une pastille de verre */
+.dv-ambiance {
+  display: inline-flex;
+  align-self: stretch;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 12px;
+}
+
+.dv-ambiance button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.dv-ambiance button:hover { color: var(--chaud-800); }
+
+.dv-ambiance button[aria-pressed='true'] {
+  background: #ffffff;
+  color: var(--chaud-700);
+  box-shadow: 0 1px 4px rgba(var(--dv-ombre), 0.18);
+}
 
 /* Elements reserves au document imprime */
 .dv-impression-entete,
@@ -597,20 +712,20 @@
     gap: 6mm;
     margin-bottom: 5mm;
     padding-bottom: 3mm;
-    border-bottom: 2px solid #c2410c;
+    border-bottom: 2px solid var(--chaud-600);
     font-size: 9pt;
-    color: #7c2d12;
+    color: var(--chaud-800);
   }
 
   .dv-impression-entete div { display: flex; flex-direction: column; gap: 1mm; }
-  .dv-impression-entete strong { font-size: 15pt; color: #9a3412; }
+  .dv-impression-entete strong { font-size: 15pt; color: var(--chaud-700); }
 
   /* Cartes : blanches, sans flou ni ombre, jamais coupees entre deux pages */
   .dv-verre {
     background: #ffffff !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    border: 1px solid #f5cfb6 !important;
+    border: 1px solid var(--dv-impression-bord) !important;
     box-shadow: none !important;
     border-radius: 10px;
   }
@@ -672,9 +787,9 @@
   .dv-glossaire h2 {
     margin-bottom: 3mm;
     padding-bottom: 1.5mm;
-    border-bottom: 1px solid #f5cfb6;
+    border-bottom: 1px solid var(--dv-impression-bord);
     font-size: 12pt;
-    color: #9a3412;
+    color: var(--chaud-700);
   }
 
   .dv-glossaire dl {
@@ -684,6 +799,6 @@
   }
 
   .dv-glossaire dl > div { break-inside: avoid; page-break-inside: avoid; }
-  .dv-glossaire dt { font-size: 9pt; font-weight: 700; color: #c2410c; }
+  .dv-glossaire dt { font-size: 9pt; font-weight: 700; color: var(--chaud-600); }
   .dv-glossaire dd { font-size: 8pt; line-height: 1.45; color: #334155; }
 }
