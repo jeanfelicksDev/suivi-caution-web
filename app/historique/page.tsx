@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Search, RefreshCw, FileText, X, User, Printer, Download, Trash2, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import ArmateurSelect from '@/app/components/ArmateurSelect';
@@ -217,6 +217,15 @@ export default function HistoriquePage() {
             setLoading(false);
         }
     }, [filters]);
+
+    // Au retour sur la page, la liste mémorisée s'affiche aussitôt puis est rechargée depuis
+    // le serveur : un dossier supprimé ou modifié entre-temps n'y reste pas en l'état.
+    const listeRafraichie = useRef(false);
+    useEffect(() => {
+        if (listeRafraichie.current || !searched) return;
+        listeRafraichie.current = true;
+        void doSearch();
+    }, [searched, doSearch]);
 
     const doReset = () => {
         setFilters(emptyFilters);
