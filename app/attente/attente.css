@@ -2,6 +2,41 @@
    Page « Dossiers en attente »
    ========================================================================== */
 
+/* Zone figée au défilement : titre et files, puis (dans le panneau) la
+   description et le filtre, puis les en-têtes de colonnes. Chaque bloc se cale
+   sous le précédent grâce aux hauteurs publiées par useHauteurEnVariable. */
+.attente-fige {
+  position: sticky;
+  top: var(--haut-fixe, 0px);
+  z-index: 40;
+  /* Couvre la marge intérieure du conteneur pour masquer ce qui défile dessous */
+  margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-8)) 0;
+  padding: var(--space-8) var(--space-8) var(--space-4);
+  background: var(--surface-page);
+}
+
+/* L'espace sous les files fait partie de la zone figée (padding, pas marge) */
+.attente-fige .attente-onglets { margin-bottom: 0; }
+
+.attente-entete {
+  position: sticky;
+  top: calc(var(--haut-fixe, 0px) + var(--attente-fige, 0px));
+  z-index: 30;
+  background: var(--surface);
+}
+
+.attente-table th {
+  top: calc(var(--haut-fixe, 0px) + var(--attente-fige, 0px) + var(--attente-entete, 0px));
+  z-index: 20;
+}
+
+/* Écran trop bas : la zone figée prendrait toute la hauteur, on la laisse défiler */
+@media (max-height: 620px) {
+  .attente-fige,
+  .attente-entete { position: static; }
+  .attente-table th { top: var(--haut-fixe, 0px); }
+}
+
 /* Onglets : une carte par file, avec son compteur bien lisible */
 .attente-onglets {
   display: grid;

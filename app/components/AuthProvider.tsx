@@ -28,6 +28,12 @@ export const useAuth = () => useContext(AuthContext);
 
 const PUBLIC_ROUTES = ['/login', '/consultation'];
 
+/** Après la connexion : le tableau de bord, ou la page Dossier pour qui n'y a pas accès. */
+function pageApresConnexion(u: UserSession): string {
+    const perms = Array.isArray(u.permissions) ? u.permissions : [];
+    return u.role === 'ADMIN' || perms.includes('DASHBOARD') ? '/dashboard' : '/';
+}
+
 export default function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<UserSession | null>(null);
     const [loading, setLoading] = useState(true);
@@ -66,7 +72,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     const login = (u: UserSession) => {
         setUser(u);
         sessionStorage.setItem('caution_user', JSON.stringify(u));
-        router.push('/');
+        router.push(pageApresConnexion(u));
     };
 
     const logout = React.useCallback(() => {

@@ -266,7 +266,7 @@ export default function HistoriquePage() {
 
             {/* Zone sticky : en-tête + filtres */}
             <div style={{
-                position: 'sticky', top: 0, zIndex: 100,
+                position: 'sticky', top: 'var(--haut-fixe, 0px)', zIndex: 100,
                 background: 'var(--background)',
                 padding: '0.75rem 0 0.25rem 0',
                 marginBottom: '0.75rem',

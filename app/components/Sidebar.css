@@ -1,0 +1,455 @@
+/* ==========================================================================
+   Navigation : rail d'icônes flottant à gauche + barre horizontale en haut.
+   Le rail porte les rubriques ; la barre porte la marque, les files d'attente
+   et le profil.
+   ========================================================================== */
+
+:root {
+  --topbar-hauteur: 64px;
+  --rail-largeur: 60px;
+  --rail-marge: 12px;
+  /* Lus par globals.css : décalage du contenu, et des zones collées en haut des pages */
+  --sidebar-espace: calc(var(--rail-largeur) + 2 * var(--rail-marge));
+  --haut-fixe: var(--topbar-hauteur);
+}
+
+html { scroll-padding-top: calc(var(--haut-fixe) + 12px); }
+
+/* Icônes en couleur unie, pas les dégradés chauds globaux (icones-chaudes.css) */
+:is(.topbar, .rail) svg.lucide.lucide { --ic-trait: currentColor; }
+:is(.topbar, .rail) :is(a, button):hover svg.lucide.lucide { filter: none; }
+
+/* ---------------------------------------------------------------------------
+   Barre du haut
+   --------------------------------------------------------------------------- */
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 210;
+  height: var(--topbar-hauteur);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0 1.25rem 0 var(--rail-marge);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+}
+
+.topbar-marque {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 1.25rem;
+  border-right: 1px solid var(--border);
+  text-decoration: none;
+}
+
+.topbar-logo {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand-600), var(--brand-900));
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+/* Nom complet de la direction, en petit sous le sigle */
+.topbar-logo small {
+  font-size: 0.5rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.topbar-titre {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--brand-800);
+}
+
+.topbar-titre span {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+/* Menu horizontal : les mêmes rubriques que le rail */
+/* Centré dans l'espace entre la marque et le profil ; « safe » le recale à gauche s'il déborde */
+.topbar-menu {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-content: safe center;
+  gap: 2px;
+}
+
+.topbar-entree {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.topbar-entree > span:first-child { color: #7b8aa3; transition: color var(--duration-fast) var(--ease); }
+
+.topbar-entree:hover,
+.topbar-entree[aria-expanded='true'] {
+  background: #f1f4f9;
+  color: var(--brand-800);
+}
+
+.topbar-entree:hover > span:first-child { color: var(--brand-600); }
+
+/* Rubrique active : vert du rail */
+.topbar-entree.active {
+  background: #e8f6ef;
+  color: #146c4a;
+  font-weight: 600;
+}
+
+.topbar-entree.active > span:first-child { color: #1d8a5e; }
+
+.topbar-chevron {
+  margin-left: -2px;
+  color: #94a3b8;
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.topbar-entree[aria-expanded='true'] .topbar-chevron { transform: rotate(180deg); }
+
+/* Panneau déroulant des files d'attente */
+.topbar-deroulant { position: relative; }
+
+.topbar-panneau {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 270px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  animation: topbar-apparition 140ms var(--ease);
+}
+
+.topbar-panneau .topbar-lien { justify-content: flex-start; }
+.topbar-panneau .topbar-compteur { margin-left: auto; }
+
+.topbar-panneau-filet {
+  height: 1px;
+  margin: 3px 6px;
+  background: var(--border);
+}
+
+@keyframes topbar-apparition {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+/* Écran moyen : le menu ne garde que les icônes, sauf la rubrique active */
+@media (max-width: 1360px) {
+  .topbar-entree:not(.active) .topbar-entree-libelle { display: none; }
+}
+
+/* Écran étroit : icônes seules, sans titre ni nom de profil */
+@media (max-width: 1000px) {
+  .topbar { gap: 0.75rem; padding-right: 0.75rem; }
+  .topbar-marque { padding-right: 0.75rem; }
+  .topbar-profil { padding-left: 0.75rem; }
+  .topbar-titre,
+  .topbar-entree .topbar-entree-libelle,
+  .topbar-profil > div:not(.topbar-avatar) { display: none; }
+}
+
+.topbar-lien {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: #475569;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.topbar-lien:hover {
+  background: #f1f4f9;
+  color: var(--brand-800);
+}
+
+.topbar-lien.active {
+  background: var(--file-bg, #e8f6ef);
+  color: var(--file-fg, #146c4a);
+  font-weight: 600;
+}
+
+.topbar-lien-principal {
+  color: var(--brand-800);
+  font-weight: 600;
+}
+
+.topbar-separateur {
+  flex-shrink: 0;
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--border);
+}
+
+.topbar-point {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--file);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--file) 18%, transparent);
+}
+
+.topbar-compteur {
+  min-width: 1.6rem;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--file-bg, #e8f6ef);
+  color: var(--file-fg, #146c4a);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.topbar-lien.active .topbar-compteur { background: #ffffff; }
+
+.topbar-compteur.is-zero {
+  background: transparent;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.topbar-compteur-total {
+  background: var(--brand-800);
+  color: #ffffff;
+}
+
+/* Profil */
+.topbar-profil {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--border);
+}
+
+.topbar-avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #34b27b, #1d7f58);
+  color: #ffffff;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.topbar-nom {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--brand-800);
+}
+
+.topbar-role {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-transform: capitalize;
+}
+
+.topbar-deconnexion {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+  color: #64748b;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+}
+
+.topbar-deconnexion:hover {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+/* ---------------------------------------------------------------------------
+   Rail d'icônes : pilule de verre clair façon iOS, centrée à gauche. Le fond
+   est quasi vide : seul le flou, un liseré lumineux et un reflet la dessinent.
+   Chaque icône a sa couleur (--rail-couleur, posée par Sidebar.tsx) et la
+   rubrique active se remplit de la sienne.
+   --------------------------------------------------------------------------- */
+
+.rail {
+  position: fixed;
+  /* Centré verticalement dans l'espace situé sous la barre du haut */
+  top: calc(50% + var(--topbar-hauteur) / 2);
+  left: var(--rail-marge);
+  z-index: 200;
+  width: var(--rail-largeur);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  transform: translateY(-50%);
+  /* Vitre : reflet en haut à gauche, presque rien au centre */
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.12) 100%),
+    rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 26px;
+  box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.10),
+    0 1px 3px rgba(15, 23, 42, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.35),
+    inset 1px 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.rail-lien {
+  --rail-couleur: #64748b;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: var(--rail-couleur);
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+}
+
+.rail-lien svg { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7)); }
+
+.rail-lien:hover {
+  background: color-mix(in srgb, var(--rail-couleur) 14%, rgba(255, 255, 255, 0.35));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rail-couleur) 28%, transparent);
+  transform: scale(1.06);
+}
+
+.rail-lien.active {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--rail-couleur) 92%, #ffffff),
+    color-mix(in srgb, var(--rail-couleur) 62%, #000000));
+  color: #ffffff;
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--rail-couleur) 45%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.rail-lien:focus-visible,
+.topbar-lien:focus-visible,
+.topbar-deconnexion:focus-visible {
+  outline: 2px solid var(--roi-400);
+  outline-offset: 2px;
+}
+
+/* Infobulle : le nom de la rubrique, à droite du rail */
+.rail-lien::after {
+  content: attr(data-libelle);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--brand-900);
+  color: #ffffff;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(10, 25, 54, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-4px, -50%);
+  pointer-events: none;
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease), visibility 0s linear 150ms;
+}
+
+.rail-lien:hover::after,
+.rail-lien:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+  transition-delay: 120ms, 120ms, 0s;
+}
+
+.rail-separateur {
+  width: 26px;
+  height: 1px;
+  margin: 4px 0;
+  background: rgba(15, 23, 42, 0.12);
+}
+
+@media print {
+  .topbar,
+  .rail { display: none !important; }
+}

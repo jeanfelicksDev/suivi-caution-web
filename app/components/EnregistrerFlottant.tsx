@@ -123,7 +123,7 @@ export default function EnregistrerFlottant({ onEnregistrer, estEnCours }: Props
             <button
                 type="button"
                 className="enregistrer-flottant-poignee"
-                aria-label="Déplacer le bouton Enregistrer (flèches du clavier, Origine pour le replacer)"
+                aria-label="Déplacer le bouton Save & Next (flèches du clavier, Origine pour le replacer)"
                 title="Glisser pour déplacer · double-clic pour replacer"
                 onPointerDown={commencer}
                 onPointerMove={suivre}
@@ -138,7 +138,7 @@ export default function EnregistrerFlottant({ onEnregistrer, estEnCours }: Props
                 {estEnCours
                     ? <RefreshCw size={18} className="animate-spin" aria-hidden="true" />
                     : <Save size={18} aria-hidden="true" />}
-                {estEnCours ? 'Enregistrement…' : 'Enregistrer'}
+                {estEnCours ? 'Enregistrement…' : 'Save & Next'}
             </button>
         </div>
     );

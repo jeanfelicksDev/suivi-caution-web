@@ -431,6 +431,21 @@ function HomePageInternal() {
     if (f) doSearch(f);
   }, [searchParams]);
 
+  /** « Créer un dossier » (bouton du tableau de bord) : recherche vidée et prête pour le nouveau numéro. */
+  const demandeCreationTraitee = React.useRef(false);
+  useEffect(() => {
+    if (searchParams.get('nouveau') === null) {
+      demandeCreationTraitee.current = false;
+      return;
+    }
+    if (demandeCreationTraitee.current) return;
+    demandeCreationTraitee.current = true;
+    doReset();
+    router.replace('/', { scroll: false });
+    notify('info', 'Saisissez le n° de facture du nouveau dossier, puis « Vérifier ».');
+    requestAnimationFrame(() => champRecherche.current?.focus());
+  }, [searchParams, notify, router]);
+
   useEffect(() => { sessionStorage.setItem('home_numFacture', numFacture); }, [numFacture]);
   useEffect(() => { sessionStorage.setItem('home_formData', JSON.stringify(formData)); }, [formData]);
   useEffect(() => { sessionStorage.setItem('home_searchResult', JSON.stringify(searchResult)); }, [searchResult]);
@@ -453,15 +468,17 @@ function HomePageInternal() {
 
   /**
    * À l'ouverture d'un dossier (recherche, création, rechargement de la page), le curseur
-   * se place dans « Date Trans. Ligne ». Le rechargement après un enregistrement garde le
-   * même numéro : le focus ne bouge pas pendant la saisie.
+   * se place dans « Date Trans. Ligne », préremplie avec la date du jour si elle est vide
+   * (une date déjà saisie n'est jamais remplacée). Le rechargement après un enregistrement
+   * garde le même numéro : ni le focus ni la date ne bougent pendant la saisie.
    */
   const dossierOuvert = isExisting ? formData.num_facture_caution ?? null : null;
   useEffect(() => {
-    if (!dossierOuvert) return;
+    if (!dossierOuvert || !canWrite) return;
+    setFormData(prev => (prev.date_transmission_ligne ? prev : { ...prev, date_transmission_ligne: dateDuJour() }));
     const id = requestAnimationFrame(() => champTransLigne.current?.focus());
     return () => cancelAnimationFrame(id);
-  }, [dossierOuvert]);
+  }, [dossierOuvert, canWrite]);
 
   // Calcul du chemin PDF scanné pour affichage dans le rendu
   let finalPdfUrl = '';
@@ -666,7 +683,7 @@ function HomePageInternal() {
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
           gap: 'var(--space-6)', padding: 'var(--space-8) 0',
         } : {
-          position: 'sticky', top: 0, zIndex: 100,
+          position: 'sticky', top: 'var(--haut-fixe, 0px)', zIndex: 100,
           background: 'var(--surface-page)',
           padding: 'var(--space-4) 0 var(--space-3)',
           display: 'flex', flexDirection: 'column', gap: 'var(--space-3)',

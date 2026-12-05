@@ -5,8 +5,7 @@ import type { ReactNode } from 'react';
 
 /**
  * Graphiques du tableau de bord : SVG et HTML purs, sans dépendance.
- * Couleurs lues dans les variables CSS de l'ambiance (« chaude » ou « sobre »,
- * voir dashboard.css) : le même graphique change de teintes avec l'ambiance.
+ * Couleurs lues dans les variables CSS --dv-* de dashboard.css (bleu marine, bleus, sarcelle).
  */
 export const PALETTE = Array.from({ length: 11 }, (_, i) => `var(--dv-c${i})`);
 

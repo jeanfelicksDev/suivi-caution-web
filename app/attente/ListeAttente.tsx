@@ -14,6 +14,7 @@ import {
 } from '@/app/lib/attente';
 import type { FileAttente, NiveauAttente } from '@/app/lib/attente';
 import { rafraichirCompteursAttente } from '@/app/lib/attente-counts';
+import { useHauteurEnVariable } from './useHauteurEnVariable';
 
 type DossierAttente = {
     id: number;
@@ -89,6 +90,7 @@ export default function ListeAttente({ file }: { file: FileAttente }) {
     const [etat, setEtat] = useState<EtatChargement>('chargement');
     const [versionChargement, setVersionChargement] = useState(0);
     const [filtre, setFiltre] = useState('');
+    const refEntete = useHauteurEnVariable('--attente-entete');
     const [tri, setTri] = useState<Tri>({ colonne: 'attente', sens: 'desc' });
     const [selection, setSelection] = useState<ReadonlySet<number>>(() => new Set());
     const [dateFin, setDateFin] = useState(dateIsoDuJour);
@@ -205,7 +207,7 @@ export default function ListeAttente({ file }: { file: FileAttente }) {
     return (
         <>
             <section className="attente-panneau" data-file={file.key} aria-label={`File : ${file.label}`}>
-                <div className="attente-entete">
+                <div className="attente-entete" ref={refEntete}>
                     <p className="attente-description">
                         <strong>{file.label}</strong> · {file.description}
                     </p>

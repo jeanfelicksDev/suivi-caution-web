@@ -584,7 +584,7 @@ export default function ChequesPage() {
                 </div>
 
                 {/* ── COLONNE DROITE : historique des listes ─────── */}
-                <aside className="card" style={{ padding: 0, overflow: 'hidden', position: 'sticky', top: '1rem' }}>
+                <aside className="card" style={{ padding: 0, overflow: 'hidden', position: 'sticky', top: 'calc(var(--haut-fixe, 0px) + 1rem)' }}>
                     <div style={{ padding: '0.75rem 1rem', background: 'var(--primary)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <List size={16} />
