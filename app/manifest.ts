@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: '/',
     lang: 'fr',
     scope: '/',
-    start_url: '/consultation',
+    start_url: '/login', // l'app installée s'ouvre sur la connexion, puis le tableau de bord
     display: 'standalone',
     background_color: '#ffffff',
     theme_color: '#1D3557', // Deep Blue

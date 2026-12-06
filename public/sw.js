@@ -1,11 +1,12 @@
 // === Service Worker DSM Suivi Caution ===
 // Version : bump ce numéro à chaque mise à jour d'icône ou de contenu pour forcer le remplacement
-const CACHE_VERSION = 'dsm-v4';
+const CACHE_VERSION = 'dsm-v5';
 const CACHE_NAME = `suivi-caution-${CACHE_VERSION}`;
 
 // Ressources à précacher (icônes + pages essentielles)
 const PRECACHE_URLS = [
   '/',
+  '/login',
   '/consultation',
   '/icon-192x192-v3.png',
   '/icon-512x512-v3.png',
